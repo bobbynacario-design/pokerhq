@@ -399,5 +399,11 @@ marked ★ planning (they need a start time) and a morning summary of today's ev
 
 ## Releasing
 
+When app assets change, bump the `?v=` release together in `index.html`,
+`js/app.js`, and `js/data/sync.js`, plus `ASSET_VERSION` and `CACHE_NAME` in
+`sw.js`. The worker precaches versioned URLs with HTTP-cache reloads so an
+updated shell cannot start against old helpers. `tests/release-assets.test.js`
+checks the HTML, module imports and offline cache stay on the same release.
+
 See [PROMOTION_CHECKLIST.md](PROMOTION_CHECKLIST.md). Do not promote from untracked local files:
 run `git ls-files` to confirm everything the app loads is committed.

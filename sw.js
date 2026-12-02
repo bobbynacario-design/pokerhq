@@ -3,7 +3,8 @@
    half-applied (fresh HTML must pair with fresh JS/CSS); the cache is the
    offline fallback. Cross-origin CDN assets (fonts, jspdf, gstatic modules)
    are stale-while-revalidate. Sync/API traffic is never cached. */
-var CACHE_NAME = 'pokerhq-shell-v81';
+var CACHE_NAME = 'pokerhq-shell-v82';
+var ASSET_VERSION = '20261202a';
 
 var PRECACHE = [
   './',
@@ -62,7 +63,7 @@ var PRECACHE = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon-180.png'
-];
+].map(function(url) { return url + '?v=' + ASSET_VERSION; });
 
 /* Live data and AI calls must always hit the network. */
 var BYPASS_HOSTS = [
@@ -80,7 +81,11 @@ self.addEventListener('install', function(event) {
   // "Reload" in the in-app update banner, which posts SKIP_WAITING.
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(PRECACHE);
+      // A new shell must not reuse older browser HTTP-cache entries during an
+      // update. Versioned URLs also keep returning clients on one asset release.
+      return cache.addAll(PRECACHE.map(function(url) {
+        return new Request(new URL(url, self.registration.scope).href, { cache: 'reload' });
+      }));
     })
   );
 });
