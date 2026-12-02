@@ -488,7 +488,7 @@ function renderStakingSummary() {
   if (!wrap) return;
   var packageRows = getStakingPackageRows();
   if (!packageRows.length) {
-    wrap.innerHTML = '<div class="tip">Log player share or a package name above to track staking results without changing your session flow.</div>';
+    wrap.innerHTML = '<div class="tip">Add a player share or package name under PLAY → Staking &amp; backers to see staking results here.</div>';
     return;
   }
 

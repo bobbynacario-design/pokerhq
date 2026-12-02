@@ -145,7 +145,7 @@
       <button class="subtab" data-page="wallet" onclick="switchTab('wallet')">💼 Treasury</button>
     </div>
     <div class="subtab-group" id="subtabs-review">
-      <button class="subtab" data-page="sessions" onclick="switchTab('sessions')">♦ History</button>
+      <button class="subtab" data-page="history" onclick="switchTab('history')">♦ History</button>
       <button class="subtab" data-page="heatmap" onclick="switchTab('heatmap')">🔥 Heatmap</button>
       <button class="subtab" data-page="inbox" onclick="switchTab('inbox')">📥 Inbox <span class="inbox-badge" style="display:none"></span></button>
     </div>
@@ -394,88 +394,52 @@
   </div>
 </div>
 <div class="page" id="page-sessions">
-
   <div class="surface-hero">
-    <div>
-      <div class="surface-kicker">Play</div>
-      <div class="surface-title">Run the session with context intact</div>
-      <div class="surface-sub">Start from Calendar List when an event is live, keep the active session state visible, and log the result with hands, timer, and mental notes still attached.</div>
-    </div>
-    <div class="surface-actions">
-      <button class="sec-action" onclick="switchGroup('plan','calendar')">OPEN CALENDAR</button>
-      <button class="sec-action" onclick="exportCSV()" style="display:flex;align-items:center;gap:.4rem;padding:.45rem 1.1rem;border-color:var(--green);color:var(--green)">
-        <span style="font-size:14px">⬇</span> EXPORT CSV
-      </button>
-    </div>
+    <div><div class="surface-kicker">Play</div><div class="surface-title">Play your session</div><div class="surface-sub">Start or resume a session, capture hands, and log your result.</div></div>
+    <div class="surface-actions"><button class="sec-action" onclick="switchGroup('plan','calendar')">OPEN CALENDAR</button><button class="sec-action" onclick="switchGroup('review','history')">VIEW HISTORY</button></div>
   </div>
-
   <div id="play-active-session-wrap"></div>
-  <div id="play-reliability-wrap"></div>
   <div id="play-empty-wrap"></div>
-
-  <div class="section-shell">
-  <div class="csv-banner">
-    <div class="csv-banner-left">
-      <div class="csv-banner-icon">📊</div>
-      <div>
-        <div class="csv-banner-title">Export Your Data</div>
-        <div class="csv-banner-sub">Downloads all sessions as a CSV file — open in Excel, Numbers, or Google Sheets for deeper analysis. Includes all mental tracking data.</div>
-      </div>
-    </div>
-    <button class="btn-primary-lg" onclick="exportCSV()">⬇ DOWNLOAD CSV</button>
-  </div>
-  </div>
-
-  <div class="section-shell">
-    <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:-.35rem;margin-bottom:1.15rem">
-      <button class="sec-action" onclick="exportBackupJSON()">JSON BACKUP</button>
-      <button class="sec-action" onclick="openBackupRestorePicker()">RESTORE JSON</button>
-      <button class="sec-action" id="restore-undo-btn" style="display:none" onclick="undoLastRestore()">↩ UNDO LAST RESTORE</button>
-    </div>
-    <input type="file" id="backup-restore-input" accept=".json,application/json" style="display:none" onchange="handleBackupRestoreFile(event)">
-  </div>
-
-  <!-- Bankroll Setup -->
-  <div class="form-card">
-    <div class="sec-hdr" style="margin-bottom:1rem">
-      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase">Bankroll Setup</div>
-    </div>
-    <div class="form-grid">
+  <div class="form-card session-log-form" id="session-log-form" aria-labelledby="session-log-title">
+    <div id="session-edit-banner" style="display:none;margin-bottom:1rem;padding:.75rem .9rem;background:var(--gold-dim);border:1px solid rgba(212,175,55,.3);border-radius:10px"></div>
+    <h2 id="session-log-title">Log a result</h2>
+    <p class="session-form-hint">Enter the basics now. Extra details are optional and can be added later.</p>
+    <div class="form-grid session-core-grid">
       <div class="form-group">
-        <label class="form-label">Current Bankroll (₱)</label>
-        <input class="form-input" type="text" id="br-input" data-money readonly aria-readonly="true">
-      </div>
-      <div class="form-group">
-        <label class="form-label">BRM Rule</label>
-        <select class="form-input" id="br-rule" onchange="saveBankroll()">
-          <option value="10">Conservative — 10 buy-ins</option>
-          <option value="5" selected>Standard — 5 buy-ins</option>
-          <option value="3">Aggressive — 3 buy-ins</option>
-        </select>
-      </div>
-    </div>
-    <div class="tip" id="brm-tip">Bankroll is controlled by session results plus Treasury transfers and adjustments. Use Treasury for manual capital movement.</div>
-  </div>
-
-  <!-- Log Session Form -->
-  <div class="form-card">
-<div id="session-edit-banner" style="display:none;margin-bottom:1rem;padding:.75rem .9rem;background:var(--gold-dim);border:1px solid rgba(212,175,55,.3);border-radius:10px"></div>
-        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase;margin-bottom:1rem">Log New Session</div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label">Date</label>
+        <label class="form-label" for="s-date">Date</label>
         <input class="form-input" type="date" id="s-date">
       </div>
       <div class="form-group">
-        <label class="form-label">Tournament Name</label>
+        <label class="form-label" for="s-name">Tournament Name</label>
         <input class="form-input" type="text" id="s-name" placeholder="e.g. Solaire Sunday Main">
       </div>
       <div class="form-group">
-        <label class="form-label">Venue</label>
+        <label class="form-label" for="s-venue">Venue</label>
         <input class="form-input" type="text" id="s-venue" placeholder="e.g. Solaire Resort">
       </div>
       <div class="form-group">
-        <label class="form-label">Format</label>
+        <label class="form-label" for="s-buyin">Buy-in (₱)</label>
+        <input class="form-input" type="number" id="s-buyin" data-money placeholder="e.g. 5500" inputmode="decimal" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="s-rebuy">Rebuys / Add-ons (₱)</label>
+        <input class="form-input" type="number" id="s-rebuy" data-money placeholder="0" inputmode="decimal" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="s-prize">Prize Won (₱)</label>
+        <input class="form-input" type="number" id="s-prize" data-money placeholder="0" inputmode="decimal" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="s-position">Finish Position</label>
+        <input class="form-input" type="number" id="s-position" placeholder="e.g. 12">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="s-hours">Hours Played</label>
+        <input class="form-input" type="number" id="s-hours" placeholder="e.g. 6" step="0.5" inputmode="decimal" min="0">
+      </div>
+    </div>
+    <details class="disclosure session-options" id="session-details"><summary>Tournament details &amp; bounties</summary><div class="disclosure-body"><div class="form-grid">      <div class="form-group">
+        <label class="form-label" for="s-structure">Format</label>
         <select class="form-input" id="s-structure">
           <option value="">Not set</option>
         <option value="Freezeout">Freezeout</option>
@@ -491,78 +455,62 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Buy-in (₱)</label>
-        <input class="form-input" type="number" id="s-buyin" data-money placeholder="e.g. 5500">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Rebuys / Add-ons (₱)</label>
-        <input class="form-input" type="number" id="s-rebuy" data-money placeholder="0">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Field Size (players)</label>
+        <label class="form-label" for="s-field">Field Size (players)</label>
         <input class="form-input" type="number" id="s-field" placeholder="e.g. 120">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Finish Position</label>
-        <input class="form-input" type="number" id="s-position" placeholder="e.g. 12">
       </div>
       <div class="form-group">
         <label class="form-label" for="s-final-table">Reached the final table?</label>
         <select class="form-input" id="s-final-table"><option value="">Not recorded</option><option value="yes">Yes</option><option value="no">No</option></select>
       </div>
       <div class="form-group">
-        <label class="form-label">Prize Won (₱)</label>
-        <input class="form-input" type="number" id="s-prize" data-money placeholder="0">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Bounties Won (₱) — PKO / bounty events</label>
-        <input class="form-input" type="number" id="s-bounty" data-money placeholder="0">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Hours Played</label>
-        <input class="form-input" type="number" id="s-hours" placeholder="e.g. 6" step="0.5">
-      </div>
+        <label class="form-label" for="s-bounty">Bounties Won (₱) — PKO / bounty events</label>
+        <input class="form-input" type="number" id="s-bounty" data-money placeholder="0" inputmode="decimal" min="0">
+      </div></div>    <div class="form-group" style="margin-bottom:.75rem">
+      <label class="form-label" for="s-notes">Notes</label>
+      <input class="form-input" type="text" id="s-notes" placeholder="e.g. Deep run, busted KK vs AA on bubble">
     </div>
-    <div class="form-grid" style="margin-bottom:.75rem">
+</div></details>
+
+    <details class="disclosure session-options" id="session-trip-details"><summary>Trip &amp; satellite seat</summary><div class="disclosure-body">    <div class="form-grid" style="margin-bottom:.75rem">
       <div class="form-group">
-        <label class="form-label">Trip (for True ROI)</label>
+        <label class="form-label" for="s-trip">Trip (for True ROI)</label>
         <select class="form-input" id="s-trip"><option value="">Automatic (by date)</option><option value="none">Not on a trip</option></select>
       </div>
       <div class="form-group" style="justify-content:flex-end">
         <label class="check-row" for="s-satseat"><input type="checkbox" id="s-satseat"> <span>Seat won in a satellite. The satellites paid for it, so True ROI doesn't count this buy-in as cash a second time.</span></label>
       </div>
     </div>
-    <div class="form-group" style="margin-bottom:.75rem">
-      <label class="form-label">Notes</label>
-      <input class="form-input" type="text" id="s-notes" placeholder="e.g. Deep run, busted KK vs AA on bubble">
-    </div>
-    <div class="form-grid" style="margin-bottom:.75rem">
+</div></details>
+
+    <details class="disclosure session-options" id="session-staking-details"><summary>Staking &amp; backers</summary><div class="disclosure-body">    <div class="form-grid" style="margin-bottom:.75rem">
       <div class="form-group">
-        <label class="form-label">Package / Festival</label>
+        <label class="form-label" for="s-package">Package / Festival</label>
         <input class="form-input" type="text" id="s-package" placeholder="e.g. APT Manila Series" oninput="renderStakingInputSummary()">
       </div>
       <div class="form-group">
-        <label class="form-label">Player Share (%)</label>
+        <label class="form-label" for="s-player-share">Player Share (%)</label>
         <input class="form-input" type="number" id="s-player-share" data-money min="0" max="100" step="1" placeholder="e.g. 60" oninput="renderStakingInputSummary()">
       </div>
       <div class="form-group">
-        <label class="form-label">Markup</label>
+        <label class="form-label" for="s-markup">Markup</label>
         <input class="form-input" type="number" id="s-markup" data-money min="0.5" step="0.01" placeholder="e.g. 1.10" oninput="renderStakingInputSummary()">
       </div>
     </div>
     <div class="form-grid staking-allocation-grid" style="margin-bottom:.75rem">
       <div class="form-group">
-        <label class="form-label">Backer Count (Equal Split)</label>
+        <label class="form-label" for="s-backer-count">Backer Count (Equal Split)</label>
         <input class="form-input" type="number" id="s-backer-count" data-money min="0" step="1" placeholder="e.g. 2" oninput="renderStakingInputSummary()">
       </div>
       <div class="form-group" style="grid-column:span 2">
-        <label class="form-label">Named Backers (Optional)</label>
+        <label class="form-label" for="s-backers">Named Backers (Optional)</label>
         <textarea class="form-input" id="s-backers" data-money rows="3" placeholder="One per line, e.g.&#10;Alice 20&#10;Bob 20" oninput="renderStakingInputSummary()"></textarea>
       </div>
     </div>
     <div class="tip" id="staking-tip" style="margin-bottom:1rem">Optional: track sold action and package economics without changing your core session log.</div>
 
-    <!-- Mental & Physical — prominent card -->
+</div></details>
+
+    <details class="disclosure session-options" id="session-mental-details"><summary>Mental &amp; physical state</summary><div class="disclosure-body">    <!-- Mental & Physical — prominent card -->
     <div class="mental-card">
       <div class="mental-card-header">
         <span class="mental-icon">🧠</span>
@@ -631,24 +579,22 @@
         </div>
       </div>
     </div>
-    <div class="form-row">
-      <button class="sec-action primary" id="session-submit-btn" onclick="addSession()">LOG SESSION ↗</button>
+</div></details>
+
+    <div class="form-row session-form-actions">
+      <button class="sec-action primary" id="session-submit-btn" onclick="addSession()">LOG SESSION</button>
       <button class="sec-action" onclick="clearSessionForm()">CLEAR</button>
     </div>
   </div>
 
-  <div id="study-loop-wrap"></div>
+  <details class="disclosure" id="play-sync-details"><summary>Data safety &amp; sync</summary><div class="disclosure-body"><div id="play-reliability-wrap"></div></div></details>
+</div>
 
-  <div class="form-card">
-    <div class="sec-hdr" style="margin-bottom:1rem">
-      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase">Staking & Package Tracking</div>
-      <button class="sec-action" onclick="exportStakingCSV()">⬇ STAKING REPORT</button>
-    </div>
-    <div id="staking-summary-wrap">
-      <div class="tip">Log player share or a package name above to track staking results without changing your session flow.</div>
-    </div>
+<div class="page" id="page-history">
+  <div class="surface-hero">
+    <div><div class="surface-kicker">Review</div><div class="surface-title">Session history</div><div class="surface-sub">Review results, open a debrief, or edit a completed session.</div></div>
+    <div class="surface-actions"><button class="sec-action primary" onclick="switchGroup('review','inbox')">OPEN INBOX</button><button class="sec-action" onclick="switchGroup('play','sessions')">LOG SESSION</button></div>
   </div>
-
   <!-- Full Session Table -->
   <div class="sec-hdr" style="margin-bottom:.85rem">
     <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase">Session History</div>
@@ -673,6 +619,31 @@
       <tbody id="session-tbody"></tbody>
     </table>
   </div>
+
+  <div id="study-loop-wrap"></div>
+
+  <div class="form-card">
+    <div class="sec-hdr" style="margin-bottom:1rem">
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase">Staking & Package Tracking</div>
+      <button class="sec-action" onclick="exportStakingCSV()">⬇ STAKING REPORT</button>
+    </div>
+    <div id="staking-summary-wrap">
+      <div class="tip">Add a player share or package name under PLAY → Staking &amp; backers to see staking results here.</div>
+    </div>
+  </div>
+
+
+  <div class="section-shell history-exports"><button class="sec-action" onclick="exportCSV()">EXPORT CSV</button></div>
+  <div class="section-shell">
+    <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:-.35rem;margin-bottom:1.15rem">
+      <button class="sec-action" onclick="exportBackupJSON()">JSON BACKUP</button>
+      <button class="sec-action" onclick="openBackupRestorePicker()">RESTORE JSON</button>
+      <button class="sec-action" id="restore-undo-btn" style="display:none" onclick="undoLastRestore()">↩ UNDO LAST RESTORE</button>
+    </div>
+    <input type="file" id="backup-restore-input" accept=".json,application/json" style="display:none" onchange="handleBackupRestoreFile(event)">
+  </div>
+
+
 </div>
 
 <div class="page" id="page-wallet">
@@ -688,6 +659,35 @@
     </div>
   </div>
 
+  <details class="disclosure" id="bankroll-settings"><summary>Bankroll rule &amp; buy-in limits</summary><div class="disclosure-body">  <!-- Bankroll Setup -->
+  <div class="form-card">
+    <div class="sec-hdr" style="margin-bottom:1rem">
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase">Bankroll Setup</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label" for="br-input">Current Bankroll (₱)</label>
+        <input class="form-input" type="text" id="br-input" data-money readonly aria-readonly="true">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="br-rule">BRM Rule</label>
+        <select class="form-input" id="br-rule" onchange="changeBankrollRule()">
+          <option value="20">Conservative — 20 buy-ins</option>
+          <option value="15" selected>Standard — 15 buy-ins</option>
+          <option value="10">Aggressive — 10 buy-ins</option>
+          <option value="custom">Custom buy-in rule</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="br-custom-wrap" hidden>
+      <label class="form-label" for="br-custom">Custom rule (buy-ins)</label>
+      <input class="form-input" id="br-custom" type="number" inputmode="numeric" min="1" step="1" onchange="saveBankroll()" aria-describedby="br-rule-help">
+    </div>
+    <p class="tip" id="br-rule-help">Your rule divides the bankroll into buy-ins. Existing custom values stay unchanged until you save a different rule.</p>
+    <div class="tip" id="brm-tip">Bankroll is controlled by session results plus Treasury transfers and adjustments. Use Treasury for manual capital movement.</div>
+  </div>
+
+</div></details>
   <div class="section-shell">
     <div class="treasury-stats" id="treasury-stats">
       <div class="stat-card">
@@ -1257,9 +1257,9 @@
   <h2 id="s2"><span class="step-badge">2</span>&nbsp; Set your bankroll</h2>
   <p>This is the one number that powers the whole app. Every buy-in on your calendar is auto-graded against it, so set it before you plan anything.</p>
   <ol class="action-list">
-    <li><span class="al-num">1</span><div>Go to <strong>PLAY → ♦ Log Session</strong> and find the <strong>Bankroll Setup</strong> card at the top.</div></li>
-    <li><span class="al-num">2</span><div>Pick a <strong>BRM Rule</strong> — Conservative (20 buy-ins), <strong>Standard (15)</strong>, or Aggressive (10). This sets how many buy-ins your roll should cover.</div></li>
-    <li><span class="al-num">3</span><div>Your bankroll figure itself is <strong>read-only</strong> here — it moves automatically as you log sessions and make Treasury transfers. To set a starting balance, use a Treasury <strong>Deposit</strong> (see <a href="#treasury">Treasury</a>).</div></li>
+    <li><span class="al-num">1</span><div>Go to <strong>TREASURY</strong> and open <strong>Bankroll rule &amp; buy-in limits</strong>.</div></li>
+    <li><span class="al-num">2</span><div>Open <strong>TREASURY → Bankroll rule &amp; buy-in limits</strong> and pick a <strong>BRM Rule</strong> — Conservative (20 buy-ins), <strong>Standard (15)</strong>, or Aggressive (10). This sets how many buy-ins your roll should cover. Choose Custom to keep a different rule; saved custom values are preserved.</div></li>
+    <li><span class="al-num">3</span><div>Your bankroll figure itself is <strong>read-only</strong> here — it moves automatically as you log sessions and make Treasury transfers. To fund it, record a Treasury <strong>Deposit</strong> into the wallet, then a <strong>Bankroll Top-up</strong> (see <a href="#treasury">Treasury</a>).</div></li>
   </ol>
 
   <div class="diagram-wrap">
@@ -1462,7 +1462,7 @@
 
   <!-- STAGE 7 -->
   <h2 id="s7"><span class="step-badge">7</span>&nbsp; Review the run</h2>
-  <p><strong>REVIEW</strong> has two sub-tabs: <strong>♦ History</strong> for the full session log and <strong>🔥 Heatmap</strong> for patterns across all of them.</p>
+  <p><strong>REVIEW</strong> opens your <strong>📥 Inbox</strong>. Use <strong>♦ History</strong> for completed sessions, exports and backups, or <strong>🔥 Heatmap</strong> for patterns. Session logging and editing stay in <strong>PLAY</strong>.</p>
   <h3>7.1 — Find and open a session</h3>
   <ol class="action-list">
     <li><span class="al-num">1</span><div>On <strong>REVIEW → ♦ History</strong>, use the <strong>filter bar</strong> — search by name/venue/notes, filter by result, or set a date range.</div></li>
@@ -2290,7 +2290,7 @@ window.hands      = load('hands', []);
 window.strategies = load('strategies', []);
 window.newsItems  = load('news', []);
 window.spotlights = load('spotlights', []);
-window.bankroll   = load('bankroll', {amount:0, rule:5});
+window.bankroll   = load('bankroll', {amount:0, rule:BANKROLL_RULE_DEFAULT});
 window.wallet     = load('wallet', {balance:0});
 window.walletLedger = load('walletLedger', []);
 window.trips = load('trips', []);
@@ -2368,7 +2368,8 @@ function switchTab(id) {
   if (id==='dashboard') refreshDashboard();
   renderCalendarMonth();
   if (id==='sessions') { loadBankrollForm(); hydrateSessionFormFromDraft(false); renderSessionTable(); renderActiveSessionSurface(); if (window.renderStakingInputSummary) renderStakingInputSummary(); }
-  if (id==='wallet' && typeof renderTreasury === 'function') renderTreasury();
+  if (id==='history') { renderSessionTable(); if (window.renderStakingSummary) renderStakingSummary(); if (window.renderStudyLoop) renderStudyLoop(); }
+  if (id==='wallet') { loadBankrollForm(); if (typeof renderTreasury === 'function') renderTreasury(); }
   if (id==='calendar') { renderCalendar(); if (typeof renderReminderSettings==='function') renderReminderSettings(); }
   if (id==='strategy') renderStrategy();
   if (id==='hands') { populateSessionDropdowns(); renderHands(); }
@@ -2380,27 +2381,58 @@ function switchTab(id) {
 }
 
 // ── BANKROLL ──
+function changeBankrollRule() {
+  var custom = document.getElementById('br-rule').value === 'custom';
+  document.getElementById('br-custom-wrap').hidden = !custom;
+  if (custom) {
+    document.getElementById('br-custom').value = resolveBankrollRule(bankroll.rule);
+    document.getElementById('br-custom').focus();
+  } else saveBankroll();
+}
 function saveBankroll() {
-  bankroll.rule   = parseInt(document.getElementById('br-rule').value)||5;
+  var custom = document.getElementById('br-custom');
+  var value = document.getElementById('br-rule').value;
+  var rule = Number(value === 'custom' ? custom.value : value);
+  custom.setCustomValidity('');
+  if (!isFinite(rule) || rule < 1 || Math.floor(rule) !== rule) {
+    custom.setCustomValidity('Enter a whole number of buy-ins, at least 1.');
+    custom.reportValidity();
+    return false;
+  }
+  bankroll.rule = rule;
   save('bankroll', bankroll);
-  updateBRMTip();
+  loadBankrollForm();
   refreshDashboard();
   if (typeof renderTreasury === 'function') renderTreasury();
+  if (typeof renderCalendar === 'function') renderCalendar();
+  return true;
 }
 function loadBankrollForm() {
   document.getElementById('br-input').value = '₱' + fmt(bankroll.amount||0);
-  document.getElementById('br-rule').value  = bankroll.rule||5;
+  if (document.activeElement === document.getElementById('br-custom')) { updateBRMTip(); return; }
+  var rule = resolveBankrollRule(bankroll.rule), select = document.getElementById('br-rule');
+  var names = ['Conservative', 'Standard', 'Aggressive'];
+  select.innerHTML = BANKROLL_RULE_PRESETS.map(function(value, i) {
+    return '<option value="'+value+'">'+names[i]+' — '+value+' buy-ins</option>';
+  }).join('') + '<option value="custom">Custom buy-in rule</option>';
+  var custom = BANKROLL_RULE_PRESETS.indexOf(rule) === -1;
+  select.value = custom ? 'custom' : String(rule);
+  document.getElementById('br-custom-wrap').hidden = !custom;
+  document.getElementById('br-custom').value = rule;
   updateBRMTip();
 }
 function updateBRMTip() {
-  var br = bankroll.amount, rule = bankroll.rule;
+  var limits = bankrollLimits(bankroll), br = limits.amount;
   if (!br) {
     document.getElementById('brm-tip').textContent = 'Bankroll is controlled by session results plus Treasury transfers and adjustments. Current recommended buy-in: ₱0.';
     return;
   }
-  var rec = br/rule, stretch = br/(rule*0.6);
+  var rec = limits.recommended, stretch = limits.stretch;
   document.getElementById('brm-tip').textContent =
-    'Bankroll is controlled by session results plus Treasury transfers and adjustments. Recommended buy-in: up to ₱'+fmt(rec)+' | Stretch: up to ₱'+fmt(stretch)+' | Shots available at rec stake: '+Math.floor(br/rec);
+    limits.rule+' buy-ins. TARGET: up to ₱'+fmt(rec)+' (bankroll ÷ '+limits.rule+'). STRETCH: up to ₱'+fmt(stretch)+' (bankroll ÷ '+limits.rule+' ÷ 0.6). SKIP: above the stretch limit. Grades are spending limits under your chosen rule, not a guarantee about tournament risk.';
+}
+function setSessionOptionsOpen(open) {
+  document.querySelectorAll('#session-log-form details.session-options').forEach(function(panel) { panel.open = open; });
 }
 function fmt(n) { return Math.round(n).toLocaleString(); }
 function fmtCur(n) { var v=Math.round(n); return (v>=0?'₱':'−₱')+Math.abs(v).toLocaleString(); }
@@ -2541,6 +2573,7 @@ function editSession(id) {
   closeModal('modal-session-detail');
   _editingSessionId = id;
   switchGroup('play','sessions');
+  setSessionOptionsOpen(true);
   clearRatings();
   document.getElementById('s-date').value = s.date||'';
   document.getElementById('s-name').value = s.name||'';
@@ -2704,6 +2737,7 @@ function addSession() {
 
 function clearSessionForm() {
   clearRatings();
+  setSessionOptionsOpen(false);
   ['s-date','s-name','s-venue','s-structure','s-buyin','s-rebuy','s-field','s-position','s-prize','s-bounty','s-hours','s-notes','s-package','s-player-share','s-markup','s-backer-count','s-backers'].forEach(function(id){
     document.getElementById(id).value='';
   });
@@ -2841,8 +2875,8 @@ function refreshDashboard() {
   if (typeof renderPracticeDrills === 'function') renderPracticeDrills();
   if (typeof renderTodayGlance === 'function') renderTodayGlance();
   if (typeof refreshInbox === 'function') refreshInbox();
-  var br = bankroll.amount, rule = bankroll.rule||5;
-  var rec = br/rule, stretch = br/(rule*0.6);
+  var limits = bankrollLimits(bankroll), br = limits.amount, rule = limits.rule;
+  var rec = limits.recommended, stretch = limits.stretch;
 
   var _dbr=document.getElementById('dash-bankroll'); if(_dbr) _dbr.textContent = '₱'+fmt(br);
   var _drb=document.getElementById('dash-rec-buyin'); if(_drb) _drb.textContent = '₱'+fmt(rec);
@@ -2996,6 +3030,8 @@ document.addEventListener('keydown', function(e) {
 
 // ── GROUP SWITCHING — top-level nav; HOME is standalone, others expand sub-tab row ──
 function switchGroup(group, page) {
+  // Compatibility for existing history links and external integrations.
+  if (group === 'review' && page === 'sessions') page = 'history';
   // Desktop group tab highlights
   document.querySelectorAll('.group-tab').forEach(function(t){ t.classList.remove('active'); });
   var gtab = document.getElementById('gtab-'+group);
@@ -3035,7 +3071,7 @@ function switchGroup(group, page) {
   if (mstgrp) mstgrp.classList.add('active');
 
   // Navigate to the default first page for this group (or override)
-  var defaults = {plan:'calendar', play:'sessions', wallet:'wallet', review:'sessions', improve:'strategy'};
+  var defaults = {plan:'calendar', play:'sessions', wallet:'wallet', review:'inbox', improve:'strategy'};
   switchTab(page || defaults[group]);
   window.scrollTo(0,0);
 }
@@ -3517,7 +3553,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <button class="mob-subtab" data-page="wallet" onclick="switchTab('wallet')">💼 Treasury</button>
   </div>
   <div class="mob-subtab-group" id="mob-subtabs-review">
-    <button class="mob-subtab" data-page="sessions" onclick="switchTab('sessions')">♦ History</button>
+    <button class="mob-subtab" data-page="history" onclick="switchTab('history')">♦ History</button>
     <button class="mob-subtab" data-page="heatmap" onclick="switchTab('heatmap')">🔥 Heatmap</button>
     <button class="mob-subtab" data-page="inbox" onclick="switchTab('inbox')">📥 Inbox <span class="inbox-badge" style="display:none"></span></button>
   </div>

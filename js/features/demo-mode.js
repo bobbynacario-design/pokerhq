@@ -144,7 +144,7 @@ function loadDemoMode(skipConfirmation) {
   if (skipConfirmation !== true && !confirm('This will load sample data so you can explore PokerHQ.\n\nYour real data is safe and will not be affected.')) return;
   if(!window._demoMode) {
     _demoOriginal={data:getBackupSnapshot().data,draft:demoClone(_activeSessionDraft),editing:_editingSessionId,form:[]};
-    document.querySelectorAll('#page-sessions input,#page-sessions select,#page-sessions textarea').forEach(function(el){_demoOriginal.form.push({id:el.id,value:el.value,checked:el.checked});});
+    document.querySelectorAll('#page-sessions input,#page-sessions select,#page-sessions textarea,#page-history input,#page-history select,#bankroll-settings input,#bankroll-settings select').forEach(function(el){_demoOriginal.form.push({id:el.id,value:el.value,checked:el.checked});});
   }
   window._demoMode = true;
   hideUndoToast();

@@ -15,7 +15,7 @@
   function tokens(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);}
   function likelyDuplicate(a,b,parse){
     var ar=range(a,parse),br=range(b,parse);
-    if(!ar||!br||ar.start!==br.start||ar.end!==br.end||!a.venue||!b.venue||places.placeOf(a.venue).key!==places.placeOf(b.venue).key)return false;
+    if(!ar||!br||ar.start!==br.start||ar.end!==br.end||!places.sameVenue(a.venue,b.venue))return false;
     if(money(a.buyin)!==money(b.buyin)||(a.time&&b.time&&a.time!==b.time))return false;
     var at=tokens(a.name),bt=tokens(b.name);if(!at.length||!bt.length)return false;
     function flight(name){return (String(name).toLowerCase().match(/(?:day|flight)\s*\d*\s*[a-z]\b/g)||[]).map(function(t){return t.replace(/\s/g,'');}).join('|');}

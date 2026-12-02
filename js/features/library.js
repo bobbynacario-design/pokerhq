@@ -743,7 +743,7 @@ function exportPDF() {
     doc.rect(ML, y, CW, 0.6, 'F');
     y += 8;
 
-    var br = bankroll.amount, rule = bankroll.rule || 15;
+    var limits = bankrollLimits(bankroll), br = limits.amount, rule = limits.rule;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(80, 80, 80);

@@ -1,6 +1,6 @@
 "use strict";
 const assert = require('node:assert/strict');
-const { boot, out } = require('./lib.js');
+const { boot, out, openDetails } = require('./lib.js');
 
 (async () => {
   const guest=await boot({signedIn:false,viewport:{width:390,height:844}});
@@ -77,6 +77,7 @@ const { boot, out } = require('./lib.js');
       await page.waitForTimeout(400);
       assert.deepEqual(await page.evaluate(()=>tourneys.filter(t=>t.planning).map(t=>t.id)),[2,4],'applied stars survive reload');
       await page.evaluate(()=>{var o=document.getElementById('onboarding-overlay');if(o)o.style.display='none';switchGroup('play','sessions');});
+      await openDetails(page, 'session-details');
       await page.fill('#s-name','Eighth place');await page.fill('#s-buyin','1000');await page.fill('#s-prize','3000');await page.fill('#s-position','8');await page.selectOption('#s-final-table','yes');
       await page.click('#session-submit-btn');
       await page.waitForFunction(()=>sessions.some(s=>s.name==='Eighth place'));

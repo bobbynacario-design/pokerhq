@@ -30,6 +30,20 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
 
 ## Planning and session improvements
 
+- PLAY has a compact result form, with tournament details, trips, staking and
+  mental ratings in optional panels. The active session's **Log result** action
+  jumps straight to the form. Editing a saved result opens its optional details.
+- REVIEW opens the Inbox. **History** is a separate page for completed sessions,
+  debriefs, staking summaries, exports and backup/restore. Logging and editing
+  stay in PLAY; older links to `review/sessions` still open History.
+- **TREASURY → Bankroll rule & buy-in limits** uses Conservative 20, Standard 15
+  and Aggressive 10 buy-ins. Existing rules, including 3 or 5, remain custom
+  values. Custom rules survive reload and sync. Home, Calendar, readiness and
+  reports use the same rule; changing a preset never changes the bankroll amount.
+- Room aliases match across scouting, debriefs, review reminders, planning and
+  venue statistics. Calendar location filters still group destinations; different
+  rooms in one city and the Solaire branches keep separate room identities.
+
 - Calendar **Slate Optimizer** validates written and ISO dates, excludes past events by default,
   and reserves money for re-entries before choosing buy-ins. Edit the suggested checkboxes,
   then **Apply / Pin selected events** to star them on the calendar. Budget overruns and

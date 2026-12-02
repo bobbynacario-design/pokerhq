@@ -2,7 +2,7 @@
 // Trips & True ROI: create a trip, add costs in pesos and other currencies, watch poker ROI and true
 // ROI part ways, and check that a seat won in a satellite is counted once, not twice.
 const assert = require("assert").strict;
-const { boot, freezeMotion, OWNER } = require("./lib.js");
+const { boot, freezeMotion, OWNER, openDetails } = require("./lib.js");
 
 (async () => {
   const { page, dialogs, realErrors, close } = await boot({ viewport: { width: 1280, height: 1000 } });
@@ -15,6 +15,7 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   const text = async (loc) => (await loc.textContent()).replace(/\s+/g, " ").trim();
   const logSession = async (f) => {
     await page.evaluate(() => switchGroup("play", "sessions"));
+    await openDetails(page, 'session-details', 'session-trip-details');
     await page.fill("#s-date", f.date);
     await page.fill("#s-name", f.name);
     await page.fill("#s-buyin", String(f.buyin));

@@ -102,8 +102,8 @@ const ok = (name) => { results.push(name); console.log("ok  " + name); };
   assert.equal(await page.evaluate(() => bankroll.amount), 15000, "undo restores the previous value");
   ok("bankroll check: passes when consistent, flags drift, one-click fix is undoable");
 
-  // 6. restore safety net (the RESTORE JSON controls live on the Log Session page)
-  await page.evaluate(() => { switchGroup("play", "sessions"); });
+  // 6. restore safety net (exports and restore controls live in Review History)
+  await page.evaluate(() => { switchGroup("review", "history"); });
   await page.evaluate(() => {
     window.sessions = [{ id: 1, name: "keep me", date: "2026-09-01", total: 1000, prize: 0, pnl: -1000, result: "bust" }, { id: 2, name: "and me", date: "2026-09-02", total: 500, prize: 0, pnl: -500, result: "bust" }];
     window.hands = []; window.tourneys = [];

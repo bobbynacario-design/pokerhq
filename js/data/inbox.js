@@ -82,9 +82,8 @@
 
   // "Okada Manila" matches "Okada Manila, Parañaque". Short or empty names never match.
   function venueMatches(a, b) {
-    var x = normalizeVenue(a), y = normalizeVenue(b);
-    if (x.length < 4 || y.length < 4) return false;
-    return x === y || x.indexOf(y) !== -1 || y.indexOf(x) !== -1;
+    var places = root ? root.PokerHQStats : require('./stats.js');
+    return places.sameVenue(a, b);
   }
 
   function makeItem(kind, ref, fields) {

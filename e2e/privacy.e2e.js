@@ -5,7 +5,7 @@
 // amounts drawn while it is on are hidden too, the session rule, exports ask first, and it survives
 // a reload.
 const assert = require("assert").strict;
-const { boot, freezeMotion, OWNER } = require("./lib.js");
+const { boot, freezeMotion, OWNER, openDetails } = require("./lib.js");
 
 const PAGES = [
   ["home", () => { switchGroup("home"); refreshDashboard(); }],
@@ -148,6 +148,7 @@ const LEAKS = () => {
   await page.fill("#s-name", "Privacy live entry");
   await page.fill("#s-buyin", "3000");
   await page.fill("#s-rebuy", "");
+  await openDetails(page, 'session-details');
   await page.fill("#s-bounty", "");
   await page.fill("#s-prize", "9000");
   // typing into an amount box is readable while you are in it

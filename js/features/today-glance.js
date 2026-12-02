@@ -146,10 +146,9 @@
     var wrap = document.getElementById('today-glance-wrap');
     if (!wrap) return;
 
-    var br = (window.bankroll && window.bankroll.amount) || 0;
-    var rule = (window.bankroll && window.bankroll.rule) || 5;
-    var rec = rule ? br / rule : 0;
-    var stretch = rule ? br / (rule * 0.6) : 0;
+    var limits = bankrollLimits(window.bankroll);
+    var br = limits.amount, rule = limits.rule;
+    var rec = limits.recommended, stretch = limits.stretch;
     var shots = rec > 0 ? Math.floor(br / rec) : 0;
 
     var day = dayEvents();

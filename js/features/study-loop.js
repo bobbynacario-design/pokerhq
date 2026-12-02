@@ -28,7 +28,7 @@ function renderStudyLoop() {
       label: 'Sessions<br>logged',
       count: st.sessions,
       actionLabel: 'LOG SESSION',
-      action: 'document.getElementById(\'s-date\').scrollIntoView({behavior:\'smooth\',block:\'center\'})'
+      action: 'switchGroup(\'play\',\'sessions\');document.getElementById(\'session-log-form\').scrollIntoView({behavior:\'smooth\',block:\'start\'})'
     },
     {
       done: st.hands > 0,

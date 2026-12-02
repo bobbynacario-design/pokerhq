@@ -6,6 +6,25 @@
 (function (root) {
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
+  // Preserve valid saved/custom rules. Only an absent or invalid value uses the
+  // Standard preset; changing presets is always an explicit player action.
+  var BANKROLL_RULE_DEFAULT = 15;
+  var BANKROLL_RULE_PRESETS = [20, 15, 10];
+  function resolveBankrollRule(value) {
+    var n = Number(value);
+    return isFinite(n) && n >= 1 && Math.floor(n) === n ? n : BANKROLL_RULE_DEFAULT;
+  }
+  function bankrollLimits(bankroll) {
+    var amount = Math.max(0, Number(bankroll && bankroll.amount) || 0);
+    var rule = resolveBankrollRule(bankroll && bankroll.rule);
+    return { amount: amount, rule: rule, recommended: amount / rule, stretch: amount / (rule * 0.6) };
+  }
+  function gradeBankrollBuyin(buyin, bankroll) {
+    var limits = bankrollLimits(bankroll), n = Number(buyin);
+    if (!limits.amount || !isFinite(n) || n < 0) return 'skip';
+    return n <= limits.recommended ? 'target' : n <= limits.stretch ? 'stretch' : 'skip';
+  }
+
   // A tournament's organiser or schedule page, safe to put in a link: http(s)
   // only, no user name or password, at most 500 characters. Anything else,
   // including javascript: or data: addresses, is "".
@@ -185,6 +204,11 @@
   }
 
   var api = {
+    BANKROLL_RULE_DEFAULT: BANKROLL_RULE_DEFAULT,
+    BANKROLL_RULE_PRESETS: BANKROLL_RULE_PRESETS,
+    resolveBankrollRule: resolveBankrollRule,
+    bankrollLimits: bankrollLimits,
+    gradeBankrollBuyin: gradeBankrollBuyin,
     todayLocal: todayLocal,
     sessionResult: sessionResult,
     sessionWinnings: sessionWinnings,

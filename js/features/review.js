@@ -3,7 +3,7 @@ var _toastTimer = null;
 
 function getSessionVenueHistory(session) {
   return sessions.filter(function(item) {
-    return item.id !== session.id && item.venue && session.venue && item.venue === session.venue;
+    return item.id !== session.id && PokerHQStats.sameVenue(item.venue, session.venue);
   });
 }
 

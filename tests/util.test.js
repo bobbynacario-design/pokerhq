@@ -3,6 +3,26 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const u = require("../js/data/util.js");
 
+test('bankroll presets share one default without migrating saved custom rules', () => {
+  assert.deepEqual(u.BANKROLL_RULE_PRESETS, [20, 15, 10]);
+  for (const value of [undefined, null, '', 0, -1, NaN, Infinity, 1.5, 'bad']) assert.equal(u.resolveBankrollRule(value), 15);
+  for (const value of [3, 5, 10, 15, 20, 37]) assert.equal(u.resolveBankrollRule(String(value)), value);
+});
+
+test('bankroll grades agree at target/stretch boundaries for presets and custom rules', () => {
+  for (const rule of [3, 5, 10, 15, 20, 37]) {
+    const bankroll = {amount: 111000, rule};
+    const limits = u.bankrollLimits(bankroll);
+    assert.equal(limits.recommended, 111000 / rule);
+    assert.equal(u.gradeBankrollBuyin(limits.recommended, bankroll), 'target');
+    assert.equal(u.gradeBankrollBuyin(limits.recommended + 1, bankroll), 'stretch');
+    assert.equal(u.gradeBankrollBuyin(limits.stretch, bankroll), 'stretch');
+    assert.equal(u.gradeBankrollBuyin(limits.stretch + 1, bankroll), 'skip');
+  }
+  assert.equal(u.gradeBankrollBuyin(100, {amount: 0}), 'skip');
+  assert.equal(u.bankrollLimits({amount: 15000}).recommended, 1000);
+});
+
 test("todayLocal uses the local calendar date, not UTC", () => {
   // 01:30 local on Sep 29 — the UTC date is Sep 28 whenever the zone is ahead of UTC.
   const d = new Date(2026, 8, 29, 1, 30);

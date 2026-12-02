@@ -19,7 +19,7 @@ const asUpload = (obj) => ({ name: "backup.json", mimeType: "application/json", 
   const upload = async (obj) => { dialogs.length = 0; await page.setInputFiles("#backup-restore-input", asUpload(obj)); await page.waitForTimeout(500); };
   const mine = [session(1, "keep me"), session(2, "and me")];
   const reset = () => page.evaluate((m) => { window.sessions = JSON.parse(JSON.stringify(m)); window.hands = []; window.tourneys = []; save("sessions", sessions); hideUndoToast && hideUndoToast(); }, mine);
-  await page.evaluate(() => switchGroup("play", "sessions"));
+  await page.evaluate(() => switchGroup("review", "history"));
   await reset();
 
   // 1. the app's own backup carries the current format version and restores exactly

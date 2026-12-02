@@ -63,12 +63,7 @@ function editTourney(id) {
 // truth so every grade shown reflects the live bankroll, not a value frozen
 // when the event was added.
 function gradeBuyin(buyin) {
-  var br = (window.bankroll && window.bankroll.amount) || 0;
-  var rule = (window.bankroll && window.bankroll.rule) || 5;
-  if (!br) return 'skip';
-  var rec = br / rule, stretch = br / (rule * 0.6);
-  var b = parseFloat(buyin) || 0;
-  return b <= rec ? 'target' : b <= stretch ? 'stretch' : 'skip';
+  return gradeBankrollBuyin(buyin, window.bankroll);
 }
 
 // ── PLANNED EVENTS — a personal shortlist of events you intend to play ──
@@ -412,12 +407,12 @@ function showCalUpdateLastRun() {
 function calendarResearchContext() {
   var today = calendarResearchWindow().from;
   var br = (window.bankroll && window.bankroll.amount) || 0;
-  var rule = (window.bankroll && window.bankroll.rule) || 15;
+  var rule = resolveBankrollRule(window.bankroll && window.bankroll.rule);
   var maxBuyin = rule ? Math.round(br / rule) : 0;
   var accThreshold = String(maxBuyin || 15000);
   var rollLine = br
     ? 'Bob\'s current bankroll is ₱' + br.toLocaleString() + ' on a ' + rule + ' buy-in rule, so his recommended max buy-in is about ₱' + maxBuyin.toLocaleString() + '.'
-    : 'Bob runs a 15 buy-in bankroll rule and targets ₱3,000–₱15,000 buy-in events.';
+    : 'The selected bankroll rule is ' + rule + ' buy-ins. No bankroll amount has been recorded, so do not claim that a buy-in fits the bankroll.';
   return { today: today, rollLine: rollLine, accThreshold: accThreshold };
 }
 

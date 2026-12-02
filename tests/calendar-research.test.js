@@ -34,6 +34,7 @@ function load() {
       return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
     }, hasOpenAIResponsesAccess: () => true, isSatelliteTourney: (t) => t.sat,
   };
+  Object.assign(c, require('../js/data/util.js'));
   vm.createContext(c);
   for (const file of ["js/features/strategy.js", "js/features/calendar.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), c);

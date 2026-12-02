@@ -1,11 +1,12 @@
 const assert = require("assert").strict;
 const fs = require("fs");
-const { boot, out } = require("./lib.js");
+const { boot, out, openDetails } = require("./lib.js");
 (async () => {
   const { page, realErrors, close } = await boot({ viewport: { width: 1200, height: 1000 } });
   const ok = (m) => console.log("ok  " + m);
   await page.evaluate(() => { window.bankroll.amount = 10000; window.sessions.length = 0; save("bankroll", bankroll); switchGroup("play", "sessions"); });
-  assert.ok(await page.isVisible("#s-bounty"), "bounty field is on the form");
+  await openDetails(page, 'session-details');
+  assert.ok(await page.isVisible("#s-bounty"), "bounty field is available in tournament details");
 
   // PKO: bust with only bounties
   await page.evaluate(() => {

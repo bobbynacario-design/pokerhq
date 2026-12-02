@@ -187,32 +187,22 @@ function hydrateSessionFormFromDraft(force) {
 }
 
 function getReadinessBankrollFitChoice(buyin) {
-  var amount = bankroll && bankroll.amount ? bankroll.amount : 0;
-  var rule = bankroll && bankroll.rule ? bankroll.rule : 5;
-  if (!amount || !buyin) return '';
-  var rec = amount / rule;
-  var stretch = amount / (rule * 0.6);
-  if (buyin <= rec) return 'target';
-  if (buyin <= stretch) return 'stretch';
-  return 'skip';
+  if (!bankrollLimits(bankroll).amount || !buyin) return '';
+  return gradeBankrollBuyin(buyin, bankroll);
 }
 
 function getVenueOpponentCount(venue) {
-  if (!venue || !window.opponents || !window.opponents.length) return 0;
-  return window.opponents.filter(function(opp) {
-    return (opp.venue || '').toLowerCase() === String(venue).toLowerCase();
-  }).length;
+  return getVenueScoutingEntries(venue).length;
 }
 
 function normalizeVenueName(value) {
-  return String(value || '').trim().toLowerCase();
+  return PokerHQStats.venueIdentity(value);
 }
 
 function getVenueScoutingEntries(venue) {
-  var normalized = normalizeVenueName(venue);
-  if (!normalized || !window.opponents || !window.opponents.length) return [];
+  if (!venue || !window.opponents || !window.opponents.length) return [];
   return window.opponents.filter(function(opp) {
-    return normalizeVenueName(opp.venue) === normalized;
+    return PokerHQStats.sameVenue(opp.venue, venue);
   });
 }
 
@@ -440,17 +430,29 @@ function renderActiveSessionSurface() {
     el.innerHTML =
       '<div class="active-session-card"><div class="active-session-top"><div><div class="surface-kicker">Play</div><div class="active-session-title">'+esc(label || 'Active session')+'</div><div class="active-session-sub">'+esc(venue)+' · '+buyin+' · Timer '+timerState.toLowerCase()+'. Quick actions stay linked to this run.</div></div><div class="surface-actions"><button class="sec-action" onclick="switchGroup(\'play\',\'sessions\')">OPEN PLAY</button><button class="sec-action" onclick="endActiveSession()">END SESSION</button></div></div><div class="active-session-grid"><div class="active-session-metric"><div class="active-session-metric-label">Timer</div><div class="active-session-metric-value" id="active-session-timer-copy">'+(document.getElementById('timer-display') ? document.getElementById('timer-display').textContent : '00:00:00')+'</div></div><div class="active-session-metric"><div class="active-session-metric-label">Bullets</div><div class="active-session-metric-value">'+bullets+'</div></div><div class="active-session-metric"><div class="active-session-metric-label">Focus</div><div class="active-session-metric-value">'+focus+'</div></div><div class="active-session-metric"><div class="active-session-metric-label">Energy</div><div class="active-session-metric-value">'+energy+'</div></div></div>'+liveMarkersHtml()+'<div class="active-session-actions"><button class="sec-action primary" onclick="openHandModalForActiveSession()">CAPTURE HAND</button><button class="sec-action" onclick="openActiveOpponentCapture()">CAPTURE VILLAIN NOTE</button><button class="sec-action" onclick="jumpToMentalCheckin()">MENTAL CHECK-IN</button><button class="sec-action" onclick="logTimerToSession()">LOG TIMER TO SESSION</button></div>'+(id==='play-active-session-wrap'?liveClockHtml():'')+prep+scouting+reentryGuardHtml(id==='play-active-session-wrap')+'<div class="active-session-quick"><div class="quick-panel"><div class="quick-panel-title">Quick check-in</div><div class="quick-checkins"><button class="quick-checkin" onclick="applyQuickCheckin(\'rough\')">ROUGH</button><button class="quick-checkin" onclick="applyQuickCheckin(\'steady\')">STEADY</button><button class="quick-checkin" onclick="applyQuickCheckin(\'sharp\')">SHARP</button></div></div><div class="quick-panel"><div class="quick-panel-title">Re-entry / bullet count</div><div class="quick-counter"><div><div class="status-sub" style="margin-top:0">Track bullets before you log the final result.</div></div><div class="counter-controls"><button class="counter-btn" onclick="updateBulletCount(-1)">−</button><div class="counter-value">'+bullets+'</div><button class="counter-btn" onclick="updateBulletCount(1)">+</button></div></div></div></div></div>';
   });
+  var resultAction = document.querySelector('#play-active-session-wrap .active-session-top .surface-actions .sec-action');
+  if (resultAction) { resultAction.textContent = 'LOG RESULT'; resultAction.onclick = jumpToSessionResult; }
   var empty = document.getElementById('play-empty-wrap');
   if (empty) {
-    empty.innerHTML = hasDraft ? '' : '<div class="play-empty"><div class="play-empty-title">No active session yet</div><div class="play-empty-sub">Start from CALENDAR LIST when you have a scheduled event, or use HOME only for a manual session.</div><button class="sec-action" onclick="startSessionFromHome()">MANUAL SESSION</button></div>';
+    empty.innerHTML = hasDraft ? '' : '<div class="play-empty"><div class="play-empty-title">No active session yet</div><div class="play-empty-sub">Choose an event from Calendar, start a manual session, or log a completed result below.</div><button class="sec-action" onclick="startSessionFromHome()">MANUAL SESSION</button></div>';
   }
   refreshLiveClock();
   renderReliability();
   if (typeof refreshInbox === 'function') refreshInbox();   // the Review Inbox follows data changes
 }
 
+function jumpToSessionResult() {
+  switchGroup('play','sessions');
+  var elapsed = _timerInterval ? Date.now() - _timerStart : _timerElapsed;
+  var hours = document.getElementById('s-hours');
+  if (!hours.value && elapsed > 0) hours.value = (elapsed / 3600000).toFixed(1);
+  document.getElementById('session-log-form').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('s-prize').focus({preventScroll:true});
+}
+
 function jumpToMentalCheckin() {
   switchGroup('play','sessions');
+  document.getElementById('session-mental-details').open = true;
   setTimeout(function() {
     var card = document.querySelector('.mental-card');
     if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -725,7 +727,7 @@ function startSessionFromTourney(tid) {
     document.getElementById('s-buyin').value = t.buyin || '';
     document.getElementById('s-date').value = parsedDate || todayLocal();
     syncActiveDraftFromForm();
-    var fc = document.querySelector('.form-card');
+    var fc = document.getElementById('session-log-form');
     if (fc) fc.scrollIntoView({behavior:'smooth', block:'start'});
     startTimer();
   }, 200);

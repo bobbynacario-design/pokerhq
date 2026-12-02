@@ -15,11 +15,11 @@
       return !!day && (!today || day <= today);
     }).sort(function(a,b) { return dates.normalizeDate(b.date).localeCompare(dates.normalizeDate(a.date)); }).slice(0,80).map(function(s) {
       var buyin = money(s.buyin), total = money(s.total) || buyin + money(s.rebuy);
-      return { venue: places.placeOf(s.venue).key, format: util.normalizeFormat(s.structure), hours: money(s.hours), ratio: buyin && total >= buyin ? total/buyin : 0 };
+      return { venue: places.venueIdentity(s.venue), format: util.normalizeFormat(s.structure), hours: money(s.hours), ratio: buyin && total >= buyin ? total/buyin : 0 };
     });
   }
   function assessment(event, range, history, preferences) {
-    var p = preferences || {}, venue = places.placeOf(event.venue).key, format = util.normalizeFormat(event.structure);
+    var p = preferences || {}, venue = places.venueIdentity(event.venue), format = util.normalizeFormat(event.structure);
     history = Array.isArray(history) && p.history !== false ? history : [];
     var venueLogs = history.filter(function(s) { return event.venue && s.venue === venue; });
     var formatLogs = history.filter(function(s) { return format && format !== 'Other' && s.format === format; });
@@ -58,7 +58,7 @@
     var pinned = planning.commitments(events,{ from: today, parse: o.parse }).filter(function(t) { return !completed.has(t.id); });
     var activeId = d.tourneyId;
     if (activeId == null) {
-      var matches = pinned.filter(function(t) { return dates.normalizeDate(t.date) === dates.normalizeDate(d.date) && String(t.name||'').trim().toLowerCase() === String(d.name||'').trim().toLowerCase() && d.venue && places.placeOf(t.venue).key === places.placeOf(d.venue).key; });
+      var matches = pinned.filter(function(t) { return dates.normalizeDate(t.date) === dates.normalizeDate(d.date) && String(t.name||'').trim().toLowerCase() === String(d.name||'').trim().toLowerCase() && places.sameVenue(t.venue,d.venue); });
       if (matches.length === 1) activeId = matches[0].id;
     }
     pinned = pinned.filter(function(t) { return t.id !== activeId; });

@@ -113,6 +113,30 @@
   // Stable identity for a venue: every spelling of the same place shares it.
   function venueKey(v) { return placeOf(v).key; }
 
+  // Room identity is narrower than a calendar destination: two different rooms
+  // in Taipei (or different Solaire branches) must not share opponent notes.
+  function venueIdentity(v) {
+    var name = cleanVenue(v);
+    if (!name) return NO_VENUE;
+    var plain = name.toLowerCase();
+    if (plain.normalize) plain = plain.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/\bokada\b/.test(plain)) return 'okada';
+    if (/metro\s*card\s*(club)?|\bmetrowalk\b/.test(plain)) return 'metrocardclub';
+    if (/\bsolaire\b/.test(plain)) return /\bnorth\b|quezon/.test(plain) ? 'solairenorth' : 'solaire';
+    if (/city\s+of\s+dreams/.test(plain)) return /macau|macao|cotai/.test(plain) ? 'cityofdreamsmacau' : 'cityofdreams';
+    if (/\bnewport\b|resorts\s+world\s+manila/.test(plain)) return 'newport';
+    var head = plain.split(/\s+[-\u2013\u2014]\s+|\s+at\s+|\s*[,(|:@]/)[0].trim() || plain;
+    var words = head.match(/[a-z0-9]+/g) || [];
+    while (words.length > 1 && TRAILING_FILLER.test(words[words.length - 1])) words.pop();
+    var identity = words.join('') || head.replace(/\s+/g, '');
+    var destination = placeOf(name);
+    return destination.known ? destination.key + ':' + identity : identity;
+  }
+  function sameVenue(a, b) {
+    var key = venueIdentity(a);
+    return key !== NO_VENUE && key === venueIdentity(b);
+  }
+
   // The places that appear in a list of events, for a filter dropdown. Known
   // rooms use their standard name; others use their most-used spelling (ties:
   // the shorter one). Busiest first, then A–Z. Events with no venue collect
@@ -157,7 +181,7 @@
     var groups = {}, order = [];
     records(sessions).forEach(function (s) {
       var name = cleanVenue(s.venue);
-      var key = name.toLowerCase();
+      var key = venueIdentity(name);
       if (!groups[key]) { groups[key] = { spellings: {}, list: [] }; order.push(key); }
       groups[key].list.push(s);
       if (name) groups[key].spellings[name] = (groups[key].spellings[name] || 0) + 1;
@@ -296,6 +320,8 @@
     NO_VENUE: NO_VENUE,
     placeOf: placeOf,
     venueKey: venueKey,
+    venueIdentity: venueIdentity,
+    sameVenue: sameVenue,
     venueChoices: venueChoices,
     filterByVenue: filterByVenue,
     byWeekday: byWeekday,

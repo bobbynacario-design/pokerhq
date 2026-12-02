@@ -80,4 +80,11 @@ function suite(name, fn) {
   });
 }
 
-module.exports = { boot, freezeMotion, suite, ROOT, OUT, out, OWNER };
+async function openDetails(page, ...ids) {
+  for (const id of ids) {
+    const panel = page.locator('#' + id);
+    if (await panel.getAttribute('open') === null) await panel.locator(':scope > summary').click();
+  }
+}
+
+module.exports = { boot, freezeMotion, openDetails, suite, ROOT, OUT, out, OWNER };

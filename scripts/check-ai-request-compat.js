@@ -4,6 +4,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 global.window = {};
+Object.assign(global, require('../js/data/util.js'));
 vm.runInThisContext(fs.readFileSync("js/data/ai-proxy.js", "utf8"));
 
 (async () => {
