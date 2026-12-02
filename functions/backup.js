@@ -25,6 +25,7 @@ const BACKUP_DEFAULTS = {
   satellites: () => [],
   trips: () => [],
   tripExpenses: () => [],
+  tournamentRuns: () => [],
   satTarget: () => ({name: "", buyin: 0}),
   opponents: () => [],
   goals: () => ({}),
@@ -74,7 +75,7 @@ function buildBackupPayload(data, opts) {
   return {
     app: "PokerHQ",
     format: "backup",
-    version: 1,
+    version: 2,
     exportedAt: (o.now || new Date()).toISOString(),
     source: "server-weekly",
     profile: o.profile || null,
@@ -88,7 +89,7 @@ function buildBackupPayload(data, opts) {
 function isEmptyBackupData(data) {
   if (!data) return true;
   const recordKeys = ["sessions", "hands", "tourneys", "strategies", "news", "spotlights",
-    "walletLedger", "satellites", "opponents", "trips", "tripExpenses"];
+    "walletLedger", "satellites", "opponents", "trips", "tripExpenses", "tournamentRuns"];
   const hasRecords = recordKeys.some((k) => Array.isArray(data[k]) && data[k].length > 0);
   const hasMoney = (isPlainObject(data.bankroll) && Number(data.bankroll.amount) > 0) ||
     (isPlainObject(data.wallet) && Number(data.wallet.balance) > 0);

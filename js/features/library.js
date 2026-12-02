@@ -423,6 +423,7 @@ function getBackupSnapshot() {
       walletLedger: cloneBackupValue(window.walletLedger || [], []),
       trips: cloneBackupValue(window.trips || [], []),
       tripExpenses: cloneBackupValue(window.tripExpenses || [], []),
+      tournamentRuns: cloneBackupValue(window.tournamentRuns || [], []),
       satellites: cloneBackupValue(window.satellites || [], []),
       satTarget: cloneBackupValue(window.satTarget || { name: '', buyin: 0 }, { name: '', buyin: 0 }),
       opponents: cloneBackupValue(window.opponents || [], []),
@@ -539,6 +540,7 @@ function validateBackupPayload(parsed) {
 }
 
 function applyBackupRestore(data) {
+  var hadTournamentDraft = !!(window._activeSessionDraft && _activeSessionDraft.tournamentRunId);
   // A restore is a replace: records missing from the backup must disappear from
   // the cloud copy too, so bypass the record-level sync merge.
   function persist(key, value) { save(key, value, { overwrite: true }); }
@@ -585,6 +587,11 @@ function applyBackupRestore(data) {
   window.tripExpenses = Array.isArray(data.tripExpenses) ? data.tripExpenses : [];
   tripExpenses = window.tripExpenses;
   persist('tripExpenses', tripExpenses);
+  window.tournamentRuns = Array.isArray(data.tournamentRuns) ? data.tournamentRuns : [];
+  persist('tournamentRuns', window.tournamentRuns);
+  // The restored timeline is authoritative. Continue its playing day from PLAY
+  // instead of retaining a device draft that may describe a different day.
+  if (hadTournamentDraft) { clearActiveSessionDraft(); clearSessionForm(); }
 
   satellites = data.satellites;
   window.satellites = satellites;
@@ -610,7 +617,7 @@ function applyBackupRestore(data) {
   window.reviewState = data.reviewState || { dismissedLeaks: {} };
   persist('reviewState', window.reviewState);
 
-  var timerState = data.timer || { running: false, startedAt: null, elapsed: 0 };
+  var timerState = hadTournamentDraft ? { running: false, startedAt: null, elapsed: 0 } : (data.timer || { running: false, startedAt: null, elapsed: 0 });
   if (typeof resetTimerState === 'function') resetTimerState();
   persist('timer', timerState);
   if (typeof restoreTimerState === 'function') restoreTimerState(timerState);

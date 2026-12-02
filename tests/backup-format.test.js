@@ -7,7 +7,7 @@ const B = require("../js/data/backup-format.js");
 const server = require("../functions/backup.js");
 
 const good = (over) => Object.assign({
-  app: "PokerHQ", format: "backup", version: 1, exportedAt: "2026-09-29T10:00:00.000Z",
+  app: "PokerHQ", format: "backup", version: B.CURRENT_VERSION, exportedAt: "2026-09-29T10:00:00.000Z",
   data: {
     sessions: [{ id: 1, name: "a", date: "2026-09-01", total: 1000, prize: 0, pnl: -1000, result: "bust" }],
     hands: [], tourneys: [], strategies: [], news: [], spotlights: [], satellites: [], opponents: [],
@@ -18,7 +18,7 @@ const good = (over) => Object.assign({
 test("a current backup is accepted, and the result carries what the restore screen needs", () => {
   const r = B.parse(good());
   assert.equal(r.ok, true);
-  assert.equal(r.version, 1);
+  assert.equal(r.version, B.CURRENT_VERSION);
   assert.equal(r.migrated, false);
   assert.equal(r.exportedAt, "2026-09-29T10:00:00.000Z");
   assert.deepEqual(r.notes, []);
@@ -42,11 +42,11 @@ test("files from before versions were checked (no version, or just the bare data
 });
 
 test("a backup from a NEWER version is refused with a clear message, never guessed at", () => {
-  const r = B.parse(good({ version: 2 }));
+  const r = B.parse(good({ version: B.CURRENT_VERSION + 1 }));
   assert.equal(r.ok, false);
   assert.match(r.message, /newer version of PokerHQ/);
-  assert.match(r.message, /v2/);
-  assert.match(r.message, /reads up to v1/);
+  assert.match(r.message, new RegExp('v'+(B.CURRENT_VERSION+1)));
+  assert.match(r.message, new RegExp('reads up to v'+B.CURRENT_VERSION));
   assert.match(r.message, /Reload PokerHQ/);
 });
 

@@ -20,6 +20,7 @@ export const FIRESTORE_KEYS = [
   "satellites",
   "trips",
   "tripExpenses",
+  "tournamentRuns",
   "satTarget",
   "opponents",
   "goals",

@@ -283,6 +283,7 @@ function viewSessionDetail(sid, fromLog) {
     html += '</div>';
   }
   html += buildSessionJourneyHtml(s, linkedHands);
+  if (s.tournament && typeof multiDayTimelineHtml === 'function') html += '<section class="md-section"><h3>Multi-day tournament timeline</h3>'+multiDayTimelineHtml(s.tournament,s.id)+'</section>';
   html += '<div id="sd-debrief-wrap" style="margin-bottom:1rem"></div>';
 
   html += '<div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--wa-35);text-transform:uppercase;margin-bottom:.75rem">Logged Hands ('+linkedHands.length+')</div>';

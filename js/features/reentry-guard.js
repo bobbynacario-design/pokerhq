@@ -3,7 +3,8 @@ var _reentrySettingsOpen = false;
 var _reentrySettingsKey = '';
 
 function reentrySnapshot() {
-  return PokerHQPlayerPlanning.reentry(window.tourneys,window.sessions,_activeSessionDraft,{bankroll:window.bankroll && window.bankroll.amount,today:todayLocal(),parse:parseTourneyDateRange});
+  var committed=typeof mdRuns==='function'?mdRuns().reduce(function(ids,run){return ids.concat(run.segments.map(function(s){return s.calendarTourneyId;}).filter(function(id){return id!=null;}));},[]):[];
+  return PokerHQPlayerPlanning.reentry(window.tourneys,window.sessions,_activeSessionDraft,{bankroll:window.bankroll && window.bankroll.amount,today:todayLocal(),parse:parseTourneyDateRange,committedTourneyIds:committed,tournamentCommitted:typeof multiDayReservedSpend==='function'?multiDayReservedSpend():0});
 }
 
 function reentryFingerprint(s) { return JSON.stringify([_activeSessionDraft.key,_activeSessionDraft.bullets,s]); }
@@ -13,6 +14,7 @@ function reentryGuardDisplay() {
   if (s.missingBuyin) return html+'<p>Set the session buy-in to preview your next bullet.</p></div>';
   html += '<div class="guard-preview"><strong>Next bullet '+fmtCur(s.next)+'</strong><span>Entry spend '+fmtCur(s.current)+' → '+fmtCur(s.current+s.next)+'</span></div>';
   html += '<p>'+fmtCur(s.reserved)+' protected for '+s.pinnedCount+' upcoming event'+(s.pinnedCount!==1?'s':'')+(s.protect ? ' · '+fmtCur(s.protect)+' other funds' : '')+'.</p>';
+  if(s.tournamentCommitted)html+='<p>'+fmtCur(s.tournamentCommitted)+' already committed to other tournament flights / days.</p>';
   html += '<p class="'+(s.remaining<0 ? 'guard-warning' : '')+'">'+(s.remaining<0 ? 'Shortfall after next bullet: '+fmtCur(-s.remaining)+'.' : (s.unknown ? 'After known commitments, bankroll' : 'Bankroll')+' left after next bullet: '+fmtCur(s.remaining)+'.')+'</p>';
   if (s.capOver) html += '<p class="guard-warning">Another bullet exceeds your '+fmtCur(s.cap)+' session cap by '+fmtCur(s.current+s.next-s.cap)+'.</p>';
   if (s.unknown) html += '<p class="guard-warning">'+s.unknown+' pinned event'+(s.unknown!==1?'s have':' has')+' no buy-in amount. Fill it in to complete this estimate.</p>';
@@ -24,6 +26,7 @@ function reentryGuardDisplay() {
 
 function reentryGuardHtml(isPlay) {
   if (!_activeSessionDraft) return '';
+  if(typeof mdActive==='function'&&mdActive()&&mdSegment(mdActive())&&mdSegment(mdActive()).kind==='day')return '<p class="md-empty">Resumed stack: no new buy-in or re-entry is charged for this day.</p>';
   if (_reentrySettingsKey !== _activeSessionDraft.key) { _reentrySettingsKey = _activeSessionDraft.key; _reentrySettingsOpen = false; }
   var previous = document.querySelector('#play-active-session-wrap .reentry-settings');
   if (isPlay && previous && previous.dataset.draft === _activeSessionDraft.key) _reentrySettingsOpen = previous.open;

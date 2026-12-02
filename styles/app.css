@@ -1695,6 +1695,26 @@ body.light .view-btn.active,body.light .cal-venue-select.active{color:var(--gold
 .session-form-actions{margin-top:1rem;gap:.75rem}
 .session-form-actions .sec-action{min-height:44px;font-size:.875rem}
 .history-exports{margin-top:1.25rem}
+.md-section{margin:1rem 0 1.25rem;min-width:0}
+.md-heading,.md-day-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.md-heading h2{font-size:1.125rem;color:var(--ink)}
+.md-empty,.md-run p,.md-day p,.md-result-summary{font-size:.875rem;color:var(--wa-70);line-height:1.6;overflow-wrap:anywhere}
+.md-empty{margin:.5rem 0}
+.md-run,.md-day{padding:1rem;background:var(--bg2);border:1px solid var(--rim2);border-radius:12px;margin:.75rem 0;min-width:0}
+.md-run h3,.md-day strong{font-size:1rem;color:var(--ink)}
+.md-day-top>span{font-size:.875rem;color:var(--wa-70)}
+.md-run .surface-actions{margin:.75rem 0;flex-wrap:wrap}
+.md-run summary{font-size:.875rem;color:var(--gold);cursor:pointer;padding:.6rem 0}
+.md-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.md-modal{max-width:700px}
+.md-modal .form-label{font-size:.875rem;text-transform:none;letter-spacing:0}
+.md-modal .form-input{font-size:1rem;min-height:44px;width:100%;min-width:0}
+.md-modal p{font-size:.875rem;line-height:1.6;color:var(--wa-70);margin:.65rem 0}
+.md-modal .md-error{color:var(--red)}
+.md-resumption{margin:.75rem 0}.md-resumption summary{color:var(--gold);font-size:.875rem;padding:.75rem 0;cursor:pointer}
+.md-result-summary{padding:.85rem;border:1px solid var(--rim2);border-radius:8px;margin-bottom:1rem}
+.md-result-summary[hidden],.md-error[hidden],.quick-panel[hidden]{display:none}
+@media(max-width:600px){.md-fields{grid-template-columns:minmax(0,1fr)}.md-section .sec-action,.md-modal .sec-action{min-height:44px;font-size:.875rem;white-space:normal}.md-heading{align-items:stretch}.md-heading>.sec-action{width:100%}}
 #br-custom-wrap[hidden]{display:none}
 @media(max-width:600px){
   #page-sessions .surface-hero{margin-bottom:1rem}

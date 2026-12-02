@@ -19,7 +19,7 @@ test("buildBackupData fills defaults for missing docs", () => {
   assert.deepEqual(data.bankroll, {amount: 0, rule: 15});
   assert.deepEqual(data.satTarget, {name: "", buyin: 0});
   assert.equal(data.timer, null);
-  assert.equal(Object.keys(data).length, 19);
+  assert.equal(Object.keys(data).length, b.BACKUP_KEYS.length);
   assert.deepEqual(data.drillState, {});
   assert.deepEqual(data.reviewState, {dismissedLeaks: {}});
   assert.deepEqual(data.trips, [], "trips and their costs are part of the backup");
@@ -57,7 +57,7 @@ test("payload matches the app's backup format so RESTORE JSON accepts it", () =>
   const payload = b.buildBackupPayload(data, {now: new Date("2026-09-27T19:00:00Z"), profile: {id: "legacy-default"}});
   assert.equal(payload.app, "PokerHQ");
   assert.equal(payload.format, "backup");
-  assert.equal(payload.version, 1);
+  assert.equal(payload.version, require('../js/data/backup-format.js').CURRENT_VERSION);
   assert.equal(payload.exportedAt, "2026-09-27T19:00:00.000Z");
   assert.equal(payload.source, "server-weekly");
   assert.equal(payload.data, data);

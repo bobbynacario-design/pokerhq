@@ -164,6 +164,7 @@ function loadDemoMode(skipConfirmation) {
   window.walletLedger = demo.walletLedger;
   window.trips = demo.trips;
   window.tripExpenses = demo.tripExpenses;
+  window.tournamentRuns = [];
   window.newsItems=[];window.spotlights=[];window.drillState={};window.reviewState={dismissedLeaks:{}};window.goals={};window.reminderSettings={};
   if(window.syncGlobalAliases)window.syncGlobalAliases();
   sessions   = window.sessions;
@@ -222,6 +223,7 @@ function clearDemoMode() {
   window.walletLedger = load('walletLedger', []);
   window.trips = load('trips', []);
   window.tripExpenses = load('tripExpenses', []);
+  window.tournamentRuns = load('tournamentRuns', []);
   sessions   = window.sessions;
   tourneys   = window.tourneys;
   hands      = window.hands;

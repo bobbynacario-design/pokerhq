@@ -12,16 +12,16 @@
   // Bump this when the shape of a backup changes, and add the step that upgrades
   // the previous version to MIGRATIONS below. The weekly server backup
   // (functions/backup.js) must write the same number; a test checks it.
-  var CURRENT_VERSION = 1;
+  var CURRENT_VERSION = 2;
 
   // MIGRATIONS[n] takes the `data` of a version-n backup and returns the `data`
   // of version n+1 (it may change the object it is given: it works on a copy).
-  // None yet: version 1 is the first format.
-  var MIGRATIONS = {};
+  // Version 2 adds unfinished tournament progress alongside completed sessions.
+  var MIGRATIONS = {1:function(data){if(!Array.isArray(data.tournamentRuns))data.tournamentRuns=[];return data;}};
 
   var ARRAY_KEYS = ["sessions", "hands", "tourneys", "strategies", "news", "spotlights", "satellites", "opponents"];
   // walletLedger and the trip lists came after the first backups: an older file without them restores as empty lists
-  var RECORD_LISTS = ARRAY_KEYS.concat(["walletLedger", "trips", "tripExpenses"]);
+  var RECORD_LISTS = ARRAY_KEYS.concat(["walletLedger", "trips", "tripExpenses", "tournamentRuns"]);
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function clone(v, fallback) {
@@ -107,7 +107,9 @@
     var dropped = 0, droppedIn = [];
     RECORD_LISTS.forEach(function (key) {
       var list = Array.isArray(source[key]) ? source[key] : [];
-      var kept = list.filter(isObj);
+      var multiDay = key==='tournamentRuns' ? (root&&root.PokerHQMultiDay) : null;
+      if(key==='tournamentRuns'&&typeof module!=='undefined'&&module.exports)multiDay=require('./multi-day.js');
+      var kept = list.filter(function(record){return isObj(record)&&(!multiDay||multiDay.isValid(record));});
       if (kept.length !== list.length) { dropped += list.length - kept.length; droppedIn.push(key); }
       data[key] = clone(kept, []);
     });

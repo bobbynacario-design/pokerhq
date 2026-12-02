@@ -15,7 +15,7 @@ import {
   FIRESTORE_KEYS,
   resolveProfileConfig,
   resolveLocalStorageKey
-} from "./config.js?v=20261202a";
+} from "./config.js?v=20261202b";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -56,7 +56,7 @@ function windowVarFor(key) { return WINDOW_VAR[key] || key; }
 // see js/data/merge.js. Everything else is a small single value (last write wins).
 const MERGE_KEYS = [
   "sessions", "tourneys", "hands", "strategies", "news",
-  "spotlights", "walletLedger", "satellites", "opponents", "trips", "tripExpenses"
+  "spotlights", "walletLedger", "satellites", "opponents", "trips", "tripExpenses", "tournamentRuns"
 ];
 
 // Firestore rejects documents near 1 MiB. Large logical lists are transparently
@@ -93,6 +93,7 @@ function applyLoadedValue(key, value) {
   if (key === "satellites") window.satellites = value;
   if (key === "trips") window.trips = value;
   if (key === "tripExpenses") window.tripExpenses = value;
+  if (key === "tournamentRuns") window.tournamentRuns = value;
   if (key === "opponents") window.opponents = value;
   if (key === "satTarget") window.satTarget = value;
   if (key === "goals") window.goals = value;

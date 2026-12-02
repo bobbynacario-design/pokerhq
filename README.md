@@ -30,6 +30,20 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
 
 ## Planning and session improvements
 
+- PLAY → **Track multi-day tournament** groups every flight, re-entry and later
+  playing day under one tournament. You can convert the current active session
+  without losing its timer or marked hands. **Save day** records a bust, pause or
+  bag, including chips, big blind, resumption date/time, table and seat.
+  **Add flight** records another entry; **Resume day** carries a selected bag
+  forward without charging another buy-in. Each bag can be resumed once.
+- **Log final result** creates one History session with all entry costs, playing
+  hours and linked hands. Bankroll settlement happens once, at that final result;
+  unfinished entry spend remains protected in the re-entry guard. The session
+  timeline's **Edit day** action corrects costs and hours and adjusts that same
+  result. Delete/undo retains the complete timeline.
+- Unfinished tournaments sync and are included in JSON backup format v2. Older
+  backups still restore. Deploy the updated `pokerhqWeeklyBackup` function with
+  this release so scheduled backups include unfinished tournaments as well.
 - PLAY has a compact result form, with tournament details, trips, staking and
   mental ratings in optional panels. The active session's **Log result** action
   jumps straight to the form. Editing a saved result opens its optional details.

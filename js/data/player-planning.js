@@ -55,6 +55,8 @@
   function reentry(events, sessions, draft, options) {
     var o = options || {}, d = draft || {}, g = d.reentryGuard || {}, today = o.today || util.todayLocal();
     var completed = new Set((sessions || []).filter(function(s) { return s && s.tourneyId != null && dates.normalizeDate(s.date) && dates.normalizeDate(s.date)<=today; }).map(function(s) { return s.tourneyId; }));
+    (sessions||[]).filter(function(s){return s&&s.tournament&&dates.normalizeDate(s.date)<=today;}).forEach(function(s){s.tournament.segments.forEach(function(day){if(day.calendarTourneyId!=null)completed.add(day.calendarTourneyId);});});
+    (o.committedTourneyIds||[]).forEach(function(id){completed.add(id);});
     var pinned = planning.commitments(events,{ from: today, parse: o.parse }).filter(function(t) { return !completed.has(t.id); });
     var activeId = d.tourneyId;
     if (activeId == null) {
@@ -65,10 +67,10 @@
     var reserved = pinned.reduce(function(n,t) { return n+money(t.buyin); },0), unknown = pinned.filter(function(t) { return !money(t.buyin); }).length;
     var costs = entryCosts(d), extra = d.rebuy != null && isFinite(Number(d.rebuy)) && Number(d.rebuy)>=0 ? Number(d.rebuy) : costs.reduce(function(n,c) { return n+c; },0), current = money(d.buyin)+extra;
     var next = g.nextCost == null ? money(d.buyin) : money(g.nextCost), protect = money(g.protect), cap = money(g.cap);
-    var remaining = money(o.bankroll)-reserved-protect-current-next;
+    var tournamentCommitted=money(o.tournamentCommitted),remaining = money(o.bankroll)-reserved-protect-current-next-tournamentCommitted;
     var invalid = ['cap','protect','nextCost'].some(function(k) { return g[k] != null && (!isFinite(Number(g[k])) || Number(g[k]) < 0); });
     return { current: current, next: next, costs: costs, reserved: reserved, pinnedCount: pinned.length, unknown: unknown,
-      protect: protect, remaining: remaining, cap: cap, capOver: !!cap && current+next>cap,
+      protect: protect, tournamentCommitted:tournamentCommitted, remaining: remaining, cap: cap, capOver: !!cap && current+next>cap,
       invalid: invalid, missingBuyin: !money(d.buyin), review: remaining<0 || (!!cap && current+next>cap) || unknown>0 };
   }
   var api = { profile: profile, assessment: assessment, reentry: reentry, entryCosts: entryCosts };

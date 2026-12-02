@@ -136,9 +136,25 @@ test("fbLoadAll reads every key in parallel and applies them", async () => {
   window.hands = []; window.tourneys = [];
   const gets = cloud.stats.gets;
   await sync.fbLoadAll();
-  assert.equal(cloud.stats.gets - gets, 38, "legacy and shard-manifest reads for all 19 synced keys");
+  assert.equal(cloud.stats.gets - gets, 40, "legacy and shard-manifest reads for all 20 synced keys");
   assert.equal(window.hands[0].title, "AA vs KK");
   assert.equal(window.tourneys[0].name, "Metro Main");
+});
+
+test("unfinished tournament timelines merge and reload through the synced record list", async () => {
+  const M=require('../js/data/multi-day.js');
+  const first=M.create({id:2001,name:'Main',venue:'Room',date:'2026-12-02',label:'Day 1A',key:'a',costs:[1000]});
+  const second=M.create({id:2002,name:'Side',venue:'Room',date:'2026-12-02',label:'Day 1',key:'b',costs:[500]});
+  window.tournamentRuns=[first];
+  cloud.docs.set(PATH+'/tournamentRuns',{value:JSON.stringify([second]),updated:1});
+  await window.fbSave('tournamentRuns',window.tournamentRuns);await settle();
+  assert.deepEqual(ids(cloudRead('tournamentRuns')),[2001,2002]);
+  const bagged=M.saveSegment(first,first.segments[0].id,{status:'bagged',hours:4,chips:80000,bigBlind:1000});
+  cloud.docs.set(PATH+'/tournamentRuns',{value:JSON.stringify([bagged,second]),updated:2});
+  await sync.fbLoadAll();
+  assert.deepEqual(ids(window.tournamentRuns),[2001,2002]);
+  assert.equal(window.tournamentRuns.find(r=>r.id===2001).segments[0].entries[0].cost,1000);
+  assert.equal(window.tournamentRuns.find(r=>r.id===2001).segments[0].bag.chips,80000);
 });
 
 test("large lists are stored in chunks and load back through their manifest", async () => {
