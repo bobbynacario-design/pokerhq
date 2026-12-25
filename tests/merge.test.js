@@ -407,3 +407,79 @@ test("a synchronous throw from the I/O layer is handled like a failed save", asy
   assert.equal(failures.length, 1);
   assert.deepEqual(ids(failures[0].data), [1]);
 });
+
+// ─────────────── unconfirmed saves ───────────────
+
+function memoryIo(start) {
+  const io = {map: Object.assign({}, start)};
+  io.read = () => Object.assign({}, io.map);
+  io.write = (m) => { io.map = Object.assign({}, m); };
+  return io;
+}
+
+test("pending saves: marked until confirmed, survive a restart, and an old answer can't clear a newer save", () => {
+  const io = memoryIo();
+  const p = M.createPendingSaves(io);
+  const first = p.mark("bankroll");
+  assert.deepEqual(M.createPendingSaves(io).keys(), ["bankroll"], "a restart still knows about it");
+  const second = p.mark("bankroll");
+  assert.notEqual(first, second);
+  p.confirm("bankroll", first);
+  assert.equal(p.token("bankroll"), second, "the late answer to the first save changes nothing");
+  p.confirm("bankroll", "");
+  assert.equal(p.token("bankroll"), second);
+  p.confirm("bankroll", second);
+  assert.deepEqual(p.keys(), []);
+  assert.deepEqual(io.map, {});
+});
+
+test("pending saves: another tab's markers are kept", () => {
+  const io = memoryIo();
+  const a = M.createPendingSaves(io), b = M.createPendingSaves(io);
+  const token = a.mark("wallet");
+  b.confirm("bankroll", b.mark("bankroll"));
+  assert.deepEqual(io.map, {wallet: token});
+  assert.equal(b.token("wallet"), "", "and don't hold back this tab's own updates");
+});
+
+test("bankroll: an unconfirmed change is not overwritten by the cloud's older copy", async () => {
+  const pending = M.createPendingSaves(memoryIo());
+  const local = {bankroll: {amount: 95000}};
+  const answers = [];
+  const engine = M.createEngine({
+    mergeKeys: ["sessions"],
+    io: {write: () => new Promise((resolve) => answers.push(resolve)), transact: async () => []},
+    store: {getLocal: (k) => local[k], applyLocal: (k, v) => { local[k] = v; }, readBase: () => null, writeBase() {}, pendingToken: pending.token},
+    onSaved: pending.confirm,
+  });
+  pending.mark("bankroll");
+  const saved = engine.push("bankroll", local.bankroll);
+  await new Promise((r) => setTimeout(r, 0));
+  engine.ingest("bankroll", {amount: 100000});
+  assert.equal(local.bankroll.amount, 95000, "kept while waiting");
+  assert.deepEqual(pending.keys(), ["bankroll"]);
+  answers.shift()();
+  await saved;
+  assert.deepEqual(pending.keys(), [], "confirmed");
+  engine.ingest("bankroll", {amount: 80000});
+  assert.equal(local.bankroll.amount, 80000, "later changes from another device arrive as before");
+});
+
+test("a save made while an earlier one is in flight stays marked until its own answer", async () => {
+  const pending = M.createPendingSaves(memoryIo());
+  const answers = [];
+  const engine = M.createEngine({
+    mergeKeys: [],
+    io: {write: (k, v) => new Promise((resolve) => answers.push({v, resolve}))},
+    store: {applyLocal() {}, pendingToken: pending.token},
+    onSaved: pending.confirm,
+  });
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  pending.mark("bankroll"); engine.push("bankroll", {amount: 1}); await tick();
+  pending.mark("bankroll"); const done = engine.push("bankroll", {amount: 2});
+  answers.shift().resolve(); await tick();
+  assert.deepEqual(pending.keys(), ["bankroll"], "only the first was confirmed");
+  assert.equal(answers[0].v.amount, 2);
+  answers.shift().resolve(); await done;
+  assert.deepEqual(pending.keys(), []);
+});

@@ -36,6 +36,16 @@ async function boot(opts) {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, serviceWorkers: "block", timezoneId: "Asia/Manila" });
+  // E2E_DATE=2027-01-29 runs the app as if today were that day (the time of day stays real),
+  // so date-dependent suites can be checked at a month or year end without waiting for one.
+  if (process.env.E2E_DATE) await ctx.addInitScript((day) => {
+    const Real = Date, manila = new Real(Real.now() + 8 * 3600000).toISOString().slice(0, 10);
+    const shift = Real.parse(day) - Real.parse(manila);
+    window.Date = class extends Real {
+      constructor(...args) { if (args.length) super(...args); else super(Real.now() + shift); }
+      static now() { return Real.now() + shift; }
+    };
+  }, process.env.E2E_DATE);
   const page = await ctx.newPage();
   const errors = [];
   const dialogs = [];   // every alert/confirm the app showed, oldest first

@@ -29,7 +29,9 @@ const { boot, freezeMotion } = require("./lib.js");
   await page.waitForSelector(play(".live-markers"));
   const labels = await page.$$eval(play(".lm-btn .lm-label"), (els) => els.map((e) => e.textContent));
   assert.deepEqual(labels, ["Big pot", "ICM spot", "Opponent read", "Uncertain decision", "Tilt", "Review later"]);
-  const sizes = await page.$$eval(play(".lm-btn"), (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  // Find and measure in one step: a sync event may redraw the card, and a button that was just replaced measures 0x0.
+  const sizes = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), play(".lm-btn"));
+  assert.equal(sizes.length, 6);
   sizes.forEach(([w, h]) => assert.ok(w >= 100 && h >= 60, "a big tap target, got " + w + "x" + h));
   ok("six big buttons in order: " + labels.join(" · ") + " (each " + sizes[0].join("x") + "px)");
 
@@ -45,6 +47,41 @@ const { boot, freezeMotion } = require("./lib.js");
   assert.equal(await page.inputValue("#dashboard-active-session-wrap " + '[data-lm="stack"]'), "24");
   await page.evaluate(() => switchGroup("play", "sessions"));
   ok("stack and level are typed without the card redrawing, saved with the session, and shown on Home too");
+
+  // 2b. an update from another device lands between two key presses: nothing typed is lost, the redraw
+  // comes after you leave the box, and a button tapped straight from the box still works
+  const fromOtherDevice = async (amount) => {
+    await page.evaluate((a) => {
+      const path = [...__cloud.docs.keys()].find((p) => p.endsWith("/bankroll")) || [...__cloud.listeners.keys()].find((p) => p.endsWith("/bankroll"));
+      __cloud.docs.set(path, { value: JSON.stringify({ amount: a, rule: 15 }), updated: Date.now() });
+      __cloud.listeners.get(path).forEach((cb) => cb({ exists: () => true, data: () => __cloud.docs.get(path), metadata: { hasPendingWrites: false } }));
+    }, amount);
+    await page.waitForFunction((a) => window.bankroll.amount === a, amount);
+    await page.waitForTimeout(150);   // the redraw follows 60 ms after the data
+  };
+  for (const [name, box] of [["stack", '[data-lm="stack"]'], ["blind clock", "#lc-minutes"]]) {
+    await page.evaluate(() => document.querySelectorAll("#play-active-session-wrap details").forEach((d) => { d.open = true; }));
+    await page.click(play(box));
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("2");
+    await fromOtherDevice(name === "stack" ? 31000 : 32000);
+    await page.keyboard.type("4");
+    assert.equal(await page.inputValue(play(box)), "24", name + ": typing goes on through an update");
+  }
+  await page.evaluate(() => { window.__card = document.querySelector("#play-active-session-wrap .active-session-card"); });
+  await page.click(play('[data-lm="level"]'));
+  await page.waitForTimeout(600);
+  assert.ok(await page.evaluate(() => window.__card.isConnected), "moving to the next box in the card is still typing");
+  await page.click(play('.lm-btn[data-kind="tilt"]'));
+  assert.deepEqual((await markers()).map((m) => [m.title, m.marker.stack]), [["Tilt", "24bb"]], "the first tap after typing counts");
+  await page.evaluate(() => undoLiveMarker(hands[0].id));
+  await page.click(play('[data-lm="level"]'));
+  await fromOtherDevice(33000);
+  await page.evaluate(() => { window.__card = document.querySelector("#play-active-session-wrap .active-session-card"); document.activeElement.blur(); });
+  await page.waitForFunction(() => !window.__card.isConnected, null, { timeout: 3000 });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#play-active-session-wrap [data-lm]')].map((e) => e.value)), ["24", "L12 800/1600"], "the late redraw shows what was typed");
+  assert.equal(await page.evaluate(() => _activeSessionDraft.liveClock.minutes), 24);
+  ok("a cloud update while typing loses nothing, and the card catches up afterwards");
 
   // 3. one tap: the record, with time in, stack and level; a toast; held against the running session
   await page.waitForTimeout(2100);

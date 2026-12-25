@@ -214,3 +214,16 @@ test("a list that outgrows the cloud limit says so, and isn't queued for endless
   await window.fbSave("sessions", window.sessions);   // recover for later tests
   await settle();
 });
+
+test("a slow initial load doesn't bring back what was saved while it ran", async () => {
+  cloudWrite("bankroll", {amount: 100000, rule: 5});
+  await settle();
+  assert.equal(window.bankroll.amount, 100000);
+  const load = sync.fbLoadAll();                       // reads the cloud copy of right now…
+  window.bankroll = {amount: 95000, rule: 5};
+  const save = window.fbSave("bankroll", window.bankroll);   // …while a result is being logged
+  await Promise.all([load, save]);
+  await settle();
+  assert.equal(window.bankroll.amount, 95000);
+  assert.equal(cloudRead("bankroll").amount, 95000);
+});

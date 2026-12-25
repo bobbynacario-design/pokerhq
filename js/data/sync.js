@@ -15,7 +15,7 @@ import {
   FIRESTORE_KEYS,
   resolveProfileConfig,
   resolveLocalStorageKey
-} from "./config.js?v=20261202b";
+} from "./config.js?v=20261225a";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -101,8 +101,15 @@ function applyLoadedValue(key, value) {
   if (key === "drillState") { window.drillState = value; if (window.renderDailyDrill) window.renderDailyDrill(); }
   if (key === "reviewState") { window.reviewState = value; if (window.refreshInbox) window.refreshInbox(); }
   if (window.syncGlobalAliases) window.syncGlobalAliases();
-  if (key === "timer" && window.restoreTimerState) window.restoreTimerState(value);
+  if (key === "timer" && window.restoreTimerState) inBackground(function() { window.restoreTimerState(value); });
   localStorage.setItem(getLocalStorageKey(key), JSON.stringify(value));
+}
+
+// Redraws the user didn't ask for. renderActiveSessionSurface() holds back while someone is typing
+// in the session card, because a redraw would take the box away from under the keyboard.
+function inBackground(redraw) {
+  window._backgroundRedraw = true;
+  try { redraw(); } finally { window._backgroundRedraw = false; }
 }
 
 function refreshAllUi() {
@@ -144,7 +151,7 @@ function scheduleRealtimeRefresh(key) {
     pendingRefreshKeys = new Set();
     refreshTimer = null;
     try {
-      refreshRealtimeUi(keys);
+      inBackground(function() { refreshRealtimeUi(keys); });
     } catch (error) {
       console.error("refreshRealtimeUi error:", error);
     }
@@ -270,8 +277,14 @@ const engineStore = {
     scheduleRealtimeRefresh(key);
   },
   readBase: readSyncBase,
-  writeBase: writeSyncBase
+  writeBase: writeSyncBase,
+  // The unconfirmed-save markers live with save() in index.html.
+  pendingToken(key) { return typeof window.pendingSaveToken === "function" ? window.pendingSaveToken(key) : ""; }
 };
+
+function confirmSave(key, token) {
+  if (typeof window.confirmPendingSave === "function") window.confirmPendingSave(key, token);
+}
 
 let tooLargeKey = null;
 
@@ -282,12 +295,14 @@ function createSyncEngine() {
     console.warn("PokerHQMerge missing; falling back to overwrite sync.");
     return {
       push(key, data) {
-        return firestoreIo.write(key, data).catch(function(error) {
+        const token = engineStore.pendingToken(key);
+        return firestoreIo.write(key, data).then(function() { confirmSave(key, token); }).catch(function(error) {
           if (typeof window.queueFailedSave === "function") window.queueFailedSave(key, data);
           throw error;
         });
       },
-      ingest(key, value) { engineStore.applyLocal(key, value); }
+      ingest(key, value) { if (!engineStore.pendingToken(key)) engineStore.applyLocal(key, value); },
+      epoch() { return 0; }
     };
   }
   return Merge.createEngine({
@@ -310,13 +325,13 @@ function createSyncEngine() {
       const tooLarge = typeof window.isCloudTooLargeError === "function" && window.isCloudTooLargeError(error);
       tooLargeKey = tooLarge ? key : (tooLargeKey === key ? null : tooLargeKey);
     },
-    // Failed while believed online (a real offline write never reaches fbSave —
-    // save() queues it directly). Re-queue so the next reconnect or sign-in
-    // retries it instead of silently losing the change.
+    onSaved: confirmSave,
+    // Failed while believed online (a real offline write never reaches fbSave).
+    // Keep it marked as unconfirmed so it is retried instead of silently lost.
     onFailure(key, data) {
       // Too large will fail identically on every retry; the data is safe locally
       // and the next save after trimming pushes the whole list again.
-      if (tooLargeKey === key) return;
+      if (tooLargeKey === key) { confirmSave(key, engineStore.pendingToken(key)); return; }
       if (typeof window.queueFailedSave === "function") window.queueFailedSave(key, data);
     }
   });
@@ -343,10 +358,15 @@ export async function fbLoadAll() {
   try {
     setSyncStatus("syncing", "Syncing...");
     const engine = getSyncEngine();
+    const epochs = FIRESTORE_KEYS.map(function(key) { return engine.epoch(key); });
     const snaps = await Promise.all(FIRESTORE_KEYS.map(readCloudValue));
     FIRESTORE_KEYS.forEach(function(key, index) {
       const snap = snaps[index];
       if (!snap.exists) return;
+      // Something was saved while this (possibly slow) load was running, so what
+      // was read may be older than what this device already has. The save brings
+      // the cloud's newer records along itself.
+      if (engine.epoch(key) !== epochs[index]) return;
       const value = snap.value;
       if (value === undefined) {
         console.error("fbLoadAll: unreadable value for " + key + " — keeping local copy");
@@ -355,7 +375,7 @@ export async function fbLoadAll() {
       engine.ingest(key, value);
     });
     setSyncStatus("ok", "Synced");
-    if (!window._demoMode) refreshAllUi();
+    if (!window._demoMode) inBackground(refreshAllUi);
   } catch (error) {
     if (error && error.code === "permission-denied") {
       handleAccessDenied();

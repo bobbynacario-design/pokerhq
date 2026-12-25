@@ -1,5 +1,7 @@
 // In-memory Firestore fake shared through globalThis.__cloud so tests can play "another device".
 const cloud = (globalThis.__cloud = globalThis.__cloud || { docs: new Map(), listeners: new Map(), stats: { transactions: 0, txWrites: 0, sets: 0, gets: 0 }, failNext: null });
+// cloud.noServer = true: the connection is there but nothing answers (weak wifi). Like the real
+// SDK, setDoc() then stays pending instead of failing, while a transaction gives up with an error.
 const pathOf = (ref) => ref.path;
 function snapshotOf(path) {
   const data = cloud.docs.get(path);
@@ -11,6 +13,7 @@ function notify(path) {
 export function getFirestore() { return {}; }
 export function doc(db, col, id) { return { path: col + "/" + id }; }
 export async function setDoc(ref, data) {
+  if (cloud.noServer) return new Promise(() => {});
   if (cloud.failNext) { const e = cloud.failNext; cloud.failNext = null; throw e; }
   cloud.stats.sets++;
   cloud.docs.set(pathOf(ref), JSON.parse(JSON.stringify(data)));
@@ -27,6 +30,7 @@ export function onSnapshot(ref, cb) {
 let txChain = Promise.resolve();
 export function runTransaction(db, fn) {
   const run = txChain.then(async () => {
+    if (cloud.noServer) throw Object.assign(new Error("unavailable"), { code: "unavailable" });
     if (cloud.failNext) { const e = cloud.failNext; cloud.failNext = null; throw e; }
     cloud.stats.transactions++;
     const writes = [];

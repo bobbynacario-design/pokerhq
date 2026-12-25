@@ -13,8 +13,8 @@
 <title>PokerHQ — Tournament Intelligence</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261202b"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261202b">
+<script type="module" src="./js/app.js?v=20261225a"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261225a">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -433,7 +433,7 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="s-position">Finish Position</label>
-        <input class="form-input" type="number" id="s-position" placeholder="e.g. 12">
+        <input class="form-input" type="number" id="s-position" placeholder="e.g. 12" inputmode="numeric" min="1" step="1">
       </div>
       <div class="form-group">
         <label class="form-label" for="s-hours">Hours Played</label>
@@ -458,7 +458,7 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="s-field">Field Size (players)</label>
-        <input class="form-input" type="number" id="s-field" placeholder="e.g. 120">
+        <input class="form-input" type="number" id="s-field" placeholder="e.g. 120" inputmode="numeric" min="1" step="1">
       </div>
       <div class="form-group">
         <label class="form-label" for="s-final-table">Reached the final table?</label>
@@ -585,7 +585,7 @@
 
     <div class="form-row session-form-actions">
       <button class="sec-action primary" id="session-submit-btn" onclick="addSession()">LOG SESSION</button>
-      <button class="sec-action" onclick="clearSessionForm()">CLEAR</button>
+      <button class="sec-action" onclick="clearSessionForm();if(!_editingSessionId)clearResultDraft()">CLEAR</button>
     </div>
   </div>
 
@@ -2134,54 +2134,54 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261202b"></script>
-<script src="./js/data/multi-day.js?v=20261202b"></script>
-<script src="./js/data/backup-format.js?v=20261202b"></script>
-<script src="./js/data/privacy.js?v=20261202b"></script>
-<script src="./js/data/markers.js?v=20261202b"></script>
-<script src="./js/data/inbox.js?v=20261202b"></script>
-<script src="./js/data/journey.js?v=20261202b"></script>
-<script src="./js/data/slate.js?v=20261202b"></script>
-<script src="./js/data/trueroi.js?v=20261202b"></script>
-<script src="./js/data/poster.js?v=20261202b"></script>
-<script src="./js/data/merge.js?v=20261202b"></script>
-<script src="./js/data/config-runtime.js?v=20261202b"></script>
-<script src="./js/data/ai-proxy.js?v=20261202b"></script>
-<script src="./js/features/active-session.js?v=20261202b"></script>
-<script src="./js/features/demo-mode.js?v=20261202b"></script>
-<script src="./js/data/pushfold.js?v=20261202b"></script>
-<script src="./js/data/stats.js?v=20261202b"></script>
-<script src="./js/data/drills.js?v=20261202b"></script>
-<script src="./js/data/planning.js?v=20261202b"></script>
-<script src="./js/data/live-clock.js?v=20261202b"></script>
-<script src="./js/data/player-planning.js?v=20261202b"></script>
-<script src="./js/features/reentry-guard.js?v=20261202b"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261202b"></script>
-<script src="./js/features/live-clock.js?v=20261202b"></script>
-<script src="./js/features/practice-drills.js?v=20261202b"></script>
-<script src="./js/features/demo-tour.js?v=20261202b"></script>
-<script src="./js/data/icm.js?v=20261202b"></script>
-<script src="./js/features/calculator.js?v=20261202b"></script>
-<script src="./js/features/staking.js?v=20261202b"></script>
-<script src="./js/features/package-report.js?v=20261202b"></script>
-<script src="./js/features/review.js?v=20261202b"></script>
-<script src="./js/features/calendar.js?v=20261202b"></script>
-<script src="./js/features/slate-optimizer.js?v=20261202b"></script>
-<script src="./js/features/study-loop.js?v=20261202b"></script>
-<script src="./js/features/strategy.js?v=20261202b"></script>
-<script src="./js/features/hands.js?v=20261202b"></script>
-<script src="./js/features/live-markers.js?v=20261202b"></script>
-<script src="./js/features/review-inbox.js?v=20261202b"></script>
-<script src="./js/features/trips.js?v=20261202b"></script>
-<script src="./js/features/poster-import.js?v=20261202b"></script>
-<script src="./js/features/treasury.js?v=20261202b"></script>
-<script src="./js/features/bankroll-chart.js?v=20261202b"></script>
-<script src="./js/features/library.js?v=20261202b"></script>
-<script src="./js/features/push.js?v=20261202b"></script>
-<script src="./js/features/onboarding.js?v=20261202b"></script>
-<script src="./js/features/daily-drill.js?v=20261202b"></script>
-<script src="./js/features/today-glance.js?v=20261202b"></script>
-<script src="./js/features/multi-day.js?v=20261202b"></script>
+<script src="./js/data/util.js?v=20261225a"></script>
+<script src="./js/data/multi-day.js?v=20261225a"></script>
+<script src="./js/data/backup-format.js?v=20261225a"></script>
+<script src="./js/data/privacy.js?v=20261225a"></script>
+<script src="./js/data/markers.js?v=20261225a"></script>
+<script src="./js/data/inbox.js?v=20261225a"></script>
+<script src="./js/data/journey.js?v=20261225a"></script>
+<script src="./js/data/slate.js?v=20261225a"></script>
+<script src="./js/data/trueroi.js?v=20261225a"></script>
+<script src="./js/data/poster.js?v=20261225a"></script>
+<script src="./js/data/merge.js?v=20261225a"></script>
+<script src="./js/data/config-runtime.js?v=20261225a"></script>
+<script src="./js/data/ai-proxy.js?v=20261225a"></script>
+<script src="./js/features/active-session.js?v=20261225a"></script>
+<script src="./js/features/demo-mode.js?v=20261225a"></script>
+<script src="./js/data/pushfold.js?v=20261225a"></script>
+<script src="./js/data/stats.js?v=20261225a"></script>
+<script src="./js/data/drills.js?v=20261225a"></script>
+<script src="./js/data/planning.js?v=20261225a"></script>
+<script src="./js/data/live-clock.js?v=20261225a"></script>
+<script src="./js/data/player-planning.js?v=20261225a"></script>
+<script src="./js/features/reentry-guard.js?v=20261225a"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261225a"></script>
+<script src="./js/features/live-clock.js?v=20261225a"></script>
+<script src="./js/features/practice-drills.js?v=20261225a"></script>
+<script src="./js/features/demo-tour.js?v=20261225a"></script>
+<script src="./js/data/icm.js?v=20261225a"></script>
+<script src="./js/features/calculator.js?v=20261225a"></script>
+<script src="./js/features/staking.js?v=20261225a"></script>
+<script src="./js/features/package-report.js?v=20261225a"></script>
+<script src="./js/features/review.js?v=20261225a"></script>
+<script src="./js/features/calendar.js?v=20261225a"></script>
+<script src="./js/features/slate-optimizer.js?v=20261225a"></script>
+<script src="./js/features/study-loop.js?v=20261225a"></script>
+<script src="./js/features/strategy.js?v=20261225a"></script>
+<script src="./js/features/hands.js?v=20261225a"></script>
+<script src="./js/features/live-markers.js?v=20261225a"></script>
+<script src="./js/features/review-inbox.js?v=20261225a"></script>
+<script src="./js/features/trips.js?v=20261225a"></script>
+<script src="./js/features/poster-import.js?v=20261225a"></script>
+<script src="./js/features/treasury.js?v=20261225a"></script>
+<script src="./js/features/bankroll-chart.js?v=20261225a"></script>
+<script src="./js/features/library.js?v=20261225a"></script>
+<script src="./js/features/push.js?v=20261225a"></script>
+<script src="./js/features/onboarding.js?v=20261225a"></script>
+<script src="./js/features/daily-drill.js?v=20261225a"></script>
+<script src="./js/features/today-glance.js?v=20261225a"></script>
+<script src="./js/features/multi-day.js?v=20261225a"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2237,9 +2237,30 @@ function load(key, def) { return readJSONFromKeys(resolveReadableLocalKeys(key),
 function loadLocalOnly(key, def) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
 function saveLocalOnly(key, val) { try { if (val === null || typeof val === 'undefined') localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
 
-var _offlineQueueKey = resolveScopedLocalKey('offline_queue');
-var _offlineQueue = readJSONFromKeys(resolveReadableLocalKeys('offline_queue'), {});
+// Keys with a change the cloud has not confirmed yet (js/data/merge.js). Set on every
+// save and cleared only by the cloud's answer, so closing the app mid-save loses nothing.
+var _pendingSavesKey = resolveScopedLocalKey('pending_saves');
+var _pendingSaves = PokerHQMerge.createPendingSaves({
+  read: function() { return loadLocalOnly(_pendingSavesKey, {}); },
+  write: function(map) { saveLocalOnly(_pendingSavesKey, map); }
+});
+window.pendingSaveToken = function(key) { return _pendingSaves.token(key); };
+window.confirmPendingSave = function(key, token) { _pendingSaves.confirm(key, token); };
+// Older versions queued the values themselves. Take over whatever is still waiting:
+// single values go back to local storage (lists there are already complete).
+(function adoptOldOfflineQueue() {
+  var old = readJSONFromKeys(resolveReadableLocalKeys('offline_queue'), {}) || {};
+  var keys = Object.keys(old);
+  if (!keys.length) return;
+  keys.forEach(function(k) {
+    if (!Array.isArray(old[k])) localStorage.setItem(resolveScopedLocalKey(k), JSON.stringify(old[k]));
+    _pendingSaves.mark(k);
+  });
+  localStorage.setItem(resolveScopedLocalKey('offline_queue'), '{}');
+})();
 var _isOnline = navigator.onLine;
+var _saveRetryTimer = null;
+var SAVE_RETRY_MS = 30000;
 
 window.addEventListener('online',  function(){ _isOnline=true;  flushOfflineQueue(); updateOnlineStatus(); });
 window.addEventListener('offline', function(){ _isOnline=false; updateOnlineStatus(); });
@@ -2251,42 +2272,39 @@ function updateOnlineStatus() {
   renderReliability();
 }
 
+// Sends every unconfirmed change, as it stands now. Each one stays marked until the
+// cloud confirms it. Runs on reconnect, on sign-in and after leaving demo mode.
 function flushOfflineQueue() {
-  var keys = Object.keys(_offlineQueue);
-  if (!keys.length || !window.fbSave) return;
+  if (window._demoMode || !window.fbSave) return;
+  var keys = _pendingSaves.keys();
+  if (!keys.length) return;
   keys.forEach(function(k) {
-    if (window.fbSave) window.fbSave(k, _offlineQueue[k]);
+    var val = load(k, undefined);
+    if (val === undefined) _pendingSaves.confirm(k, _pendingSaves.token(k));   // nothing stored to send
+    else window.fbSave(k, val);
   });
-  _offlineQueue = {};
-  localStorage.setItem(_offlineQueueKey, '{}');
   renderReliability();
 }
 
-// Called by fbSave's catch block (sync.js) when a Firestore write fails while
-// _isOnline was true — e.g. a transient error, not a real offline state — so
-// the change isn't silently dropped. It re-enters the same queue the offline
-// path uses, and gets retried on the next reconnect or sign-in (startSyncForUser
-// already calls flushOfflineQueue on load).
-function queueFailedSave(key, val) {
-  if (window._demoMode) return;
-  _offlineQueue[key] = val;
-  localStorage.setItem(_offlineQueueKey, JSON.stringify(_offlineQueue));
+// Called by sync.js when a write fails while _isOnline was true — weak venue wifi
+// often looks "online" to the browser. Keeps the change marked and tries again soon.
+function queueFailedSave(key) {
+  if (!_pendingSaves.token(key) && !window._demoMode) _pendingSaves.mark(key);
+  if (!_saveRetryTimer) _saveRetryTimer = setTimeout(function() {
+    _saveRetryTimer = null;
+    if (_isOnline && window.__pokerhqAuthUid) flushOfflineQueue();
+  }, SAVE_RETRY_MS);
   renderReliability();
 }
 
 // opts.overwrite: replace the cloud copy instead of merging it record-by-record
-// (backup restore). Ignored while offline — the queued value then merges on flush.
+// (backup restore). Ignored while offline — the local copy then merges on flush.
 function save(key, val, opts) {
   if (key==='timer' && typeof syncMultiDayTimer==='function') syncMultiDayTimer(val);
   if (window._demoMode) return; // Never persist demo data
   localStorage.setItem(resolveScopedLocalKey(key), JSON.stringify(val));
-  if (_isOnline && window.fbSave) {
-    window.fbSave(key, val, opts);
-  } else {
-    // Queue for later sync
-    _offlineQueue[key] = val;
-    localStorage.setItem(_offlineQueueKey, JSON.stringify(_offlineQueue));
-  }
+  _pendingSaves.mark(key);
+  if (_isOnline && window.fbSave) window.fbSave(key, val, opts);
   renderReliability();
 }
 
@@ -2447,6 +2465,10 @@ function fmtCur(n) { var v=Math.round(n); return (v>=0?'₱':'−₱')+Math.abs(
   var el = document.getElementById(id);
   if (el) el.addEventListener('input', syncActiveDraftFromForm);
   if (el) el.addEventListener('change', syncActiveDraftFromForm);
+});
+SESSION_RESULT_FIELDS.forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) { el.addEventListener('input', saveResultDraft); el.addEventListener('change', saveResultDraft); }
 });
 
 // ── SESSION HISTORY FILTERS & SORT ──
@@ -2621,10 +2643,42 @@ function cancelSessionEdit() {
   _editingSessionId = null;
   clearSessionForm();
   renderSessionEditBanner();
+  hydrateSessionFormFromDraft(true);   // back to the running session's own entries
 }
 
 // ── SESSION CRUD ──
+// Shows a problem on the field itself, opening the panel it sits in.
+function showFieldProblem(id, message) {
+  var el = document.getElementById(id);
+  var panel = el.closest('details');
+  if (panel) panel.open = true;
+  el.setCustomValidity(message);
+  el.addEventListener('input', function() { el.setCustomValidity(''); }, { once: true });
+  el.reportValidity();
+}
+// Impossible numbers are refused before anything is saved or the bankroll moves.
+function sessionFormIsValid() {
+  var ids = { buyin:'s-buyin', rebuy:'s-rebuy', prize:'s-prize', bounties:'s-bounty', position:'s-position', field:'s-field', hours:'s-hours' };
+  var values = {};
+  Object.keys(ids).forEach(function(k) {
+    var el = document.getElementById(ids[k]);
+    el.setCustomValidity('');
+    values[k] = el.validity.badInput ? NaN : el.value;   // a half-typed number reads as "" but is not empty
+  });
+  var problem = sessionInputProblem(values);
+  if (problem) showFieldProblem(ids[problem.field], problem.message);
+  return !problem;
+}
+// The same check for a single buy-in box (satellites, calendar events).
+function buyinFieldIsValid(id) {
+  var el = document.getElementById(id);
+  el.setCustomValidity('');
+  var problem = sessionInputProblem({ buyin: el.validity.badInput ? NaN : el.value });
+  if (problem) showFieldProblem(id, problem.message);
+  return !problem;
+}
 function addSession() {
+  if (!sessionFormIsValid()) return;
   if (typeof prepareMultiDayFinal === 'function' && !prepareMultiDayFinal()) return;
   var buyin  = parseFloat(document.getElementById('s-buyin').value)||0;
   var rebuy  = parseFloat(document.getElementById('s-rebuy').value)||0;
@@ -2675,6 +2729,7 @@ function addSession() {
     _editingSessionId = null;
     clearSessionForm();
     renderSessionEditBanner();
+    hydrateSessionFormFromDraft(true);
     renderSessionTable();
     refreshDashboard();
     if (typeof renderTreasury === 'function') renderTreasury();
@@ -3114,7 +3169,7 @@ refreshDemoBanner();
 showOnboarding();
 // Restore timer state from localStorage (Firebase will re-sync shortly after)
 restoreTimerState(load('timer', null));
-hydrateSessionFormFromDraft(false);
+hydrateSessionFormFromDraft(true);   // the form is still blank here; today's date must not replace the session's own
 renderActiveSessionSurface();
 renderReliability();
 renderBuildBadge();

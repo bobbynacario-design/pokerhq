@@ -250,3 +250,22 @@ test("organiserUrl keeps http(s) organiser pages and rejects anything unsafe", (
     assert.equal(u.organiserUrl(bad), "", String(bad).slice(0, 40));
   }
 });
+
+test("session form: impossible numbers are named, blanks and real results pass", () => {
+  const field = (v) => { const p = u.sessionInputProblem(v); return p && p.field; };
+  assert.equal(field({buyin: "-5000"}), "buyin");
+  assert.equal(field({buyin: "5000", rebuy: "-1"}), "rebuy");
+  assert.equal(field({prize: "-1"}), "prize");
+  assert.equal(field({bounties: "-1"}), "bounties");
+  assert.equal(field({hours: "-4"}), "hours");
+  assert.equal(field({position: "-2"}), "position");
+  assert.equal(field({position: "12.5"}), "position");
+  assert.equal(field({field: "10.5"}), "field");
+  assert.equal(field({buyin: NaN}), "buyin");
+  assert.equal(field({position: "90", field: "10"}), "position");
+  assert.match(u.sessionInputProblem({position: "90", field: "10"}).message, /90 can't be higher than the field size of 10/);
+  for (const fine of [{}, null, {buyin: "", position: "", field: ""}, {buyin: "0"}, {position: "10", field: "10"}, {position: "90"}, {field: "10"},
+    {buyin: "5500", rebuy: "5500", prize: "20000.50", bounties: "3000", position: "7", field: "120", hours: "6.5"}]) {
+    assert.equal(u.sessionInputProblem(fine), null, JSON.stringify(fine));
+  }
+});

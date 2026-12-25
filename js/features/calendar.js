@@ -95,6 +95,7 @@ function getUpcomingPlannedTourneys() {
 window.getUpcomingPlannedTourneys = getUpcomingPlannedTourneys;
 
 function addTourney() {
+  if (!buyinFieldIsValid('t-buyin')) return;
   var buyin = parseFloat(document.getElementById('t-buyin').value) || 0;
   var status = gradeBuyin(buyin);
   var startInput = document.getElementById('t-date').value;

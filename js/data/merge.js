@@ -162,6 +162,32 @@
     return -1;
   }
 
+  // ── unconfirmed saves ───────────────────────────────────────────────────
+  // Which keys hold a change the cloud has not confirmed yet. Only the key and a
+  // token are stored (the value itself is already in localStorage), so a save that
+  // never got its answer is sent again next time the app opens. Each save gets a new
+  // token: an answer for an older save can't clear the marker of a newer one.
+  // io: { read() → {key: token}, write(map) }. Other tabs' markers are left alone.
+  function createPendingSaves(io) {
+    var mine = Object.assign({}, io.read());
+    function update(fn) { var all = Object.assign({}, io.read()); fn(all); io.write(all); }
+    return {
+      mark: function (key) {
+        var token = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        mine[key] = token;
+        update(function (all) { all[key] = token; });
+        return token;
+      },
+      confirm: function (key, token) {
+        if (!token) return;
+        if (mine[key] === token) delete mine[key];
+        update(function (all) { if (all[key] === token) delete all[key]; });
+      },
+      token: function (key) { return mine[key] || ""; },
+      keys: function () { return Object.keys(mine); }
+    };
+  }
+
   // ── sync engine ─────────────────────────────────────────────────────────
   // cfg.mergeKeys : keys whose value is a record list (merged); others are
   //                 plain last-write-wins values
@@ -171,14 +197,20 @@
   //                 the cloud copy; fn returns {value, write}; the cloud copy is
   //                 replaced with `value` only if `write`; resolves with `value`.
   // cfg.store     : { getLocal(key), applyLocal(key, value),
-  //                   readBase(key) → map|null, writeBase(key, map) }
+  //                   readBase(key) → map|null, writeBase(key, map),
+  //                   pendingToken(key) → token of the unconfirmed save, or "" (optional) }
   // cfg.isDemo()  : demo data must never be merged into or pushed from
   // cfg.onStatus(state, key), cfg.onError(key, err), cfg.onFailure(key, data)
+  // cfg.onSaved(key, token): the cloud confirmed everything up to that save
   function createEngine(cfg) {
     var mergeKeys = {};
     (cfg.mergeKeys || []).forEach(function (k) { mergeKeys[k] = true; });
     var queues = {};
+    var epochs = {};   // per key: moves on whenever a save starts or is confirmed
 
+    function bump(key) { epochs[key] = (epochs[key] || 0) + 1; }
+    function epoch(key) { return epochs[key] || 0; }
+    function pendingToken(key) { return cfg.store.pendingToken ? cfg.store.pendingToken(key) : ""; }
     function isMerge(key) { return mergeKeys[key] === true; }
     function isDemo() { return !!(cfg.isDemo && cfg.isDemo()); }
     function status(state, key) { if (cfg.onStatus) cfg.onStatus(state, key); }
@@ -188,6 +220,9 @@
     // into local state without ever discarding unsaved local edits.
     function ingest(key, remote) {
       if (isDemo()) return false;
+      // A single value (bankroll, wallet, …) can't be merged. While this device has
+      // a change the cloud hasn't confirmed, the cloud copy is the older one.
+      if (!isMerge(key) && pendingToken(key)) return false;
       if (!isMerge(key) || !Array.isArray(remote)) {
         cfg.store.applyLocal(key, remote);
         return false;
@@ -236,6 +271,8 @@
         // is handled like any other failure instead of escaping push().
         return Promise.resolve().then(function () { return runJob(key, job); }).then(function () {
           lastFailed = false;
+          bump(key);
+          if (cfg.onSaved) cfg.onSaved(key, job.token);
           return next();
         }, function (err) {
           lastFailed = true;
@@ -256,12 +293,13 @@
       if (isDemo()) return Promise.resolve();
       var q = queues[key] || (queues[key] = { running: false, next: null, done: Promise.resolve() });
       var overwrite = !!((opts && opts.overwrite) || (q.next && q.next.overwrite));
-      q.next = { data: clone(data), overwrite: overwrite };
+      bump(key);
+      q.next = { data: clone(data), overwrite: overwrite, token: pendingToken(key) };
       if (!q.running) q.done = drain(key, q);
       return q.done;
     }
 
-    return { push: push, ingest: ingest, isMerge: isMerge };
+    return { push: push, ingest: ingest, isMerge: isMerge, epoch: epoch };
   }
 
   var api = {
@@ -271,6 +309,7 @@
     hashes: hashes,
     sameHashes: sameHashes,
     merge: merge,
+    createPendingSaves: createPendingSaves,
     createEngine: createEngine
   };
 

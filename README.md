@@ -121,6 +121,10 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
   stack, level duration and break cadence. The clock can start, pause and resume; **Next level**
   advances manually. Stack converts to BB; break reminders appear in-app while open. Clock
   settings and paused/running state restore with the local active draft after reload.
+- The active draft also keeps everything typed on the session form (prize, bounties, position, field, hours,
+  notes, staking, trip) until **LOG SESSION** or **CLEAR**. A result typed without a running session is not kept.
+- The session form refuses negative money or hours, and a finish position above the field size
+  (`sessionInputProblem` in `js/data/util.js`), before anything is saved or the bankroll moves.
 - **Create practice drill** on a hand replay or recurring leak opens an editable exercise.
   Saved drills appear in IMPROVE → Strategy with source-hand links and practice-day history.
   Today's completion toggles with Undo; removing a drill also has Undo. Progress syncs inside
@@ -169,6 +173,7 @@ npm ci
 npx playwright install chromium   # once
 npm run test:e2e                  # all suites, a few at a time
 node e2e/run.js signin            # only suites whose file name contains "signin"
+E2E_DATE=2027-01-29 node e2e/poster.e2e.js   # as if today were that day (month and year ends)
 ```
 
 `planning-practice` covers whole-plan limits, merge previews and Undo, saved hand/leak practice,
@@ -181,7 +186,7 @@ preview and review, variable costs, Privacy Mode, reload and demo isolation on d
 Suites: `smoke` (boot, calculator, sessions, bankroll check, restore + undo), `signin` (the gate; the
 Google button is on the first screen at ten window sizes), `active-session` (start, timer, check-in,
 bullets, capture a hand and a villain, log the result), `save-reload` (nothing vanishes on reload or on
-a new device), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
+a new device), `reliability` (weak wifi, a refresh mid-session, LOG TIMER, impossible numbers), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
 4.5:1 text contrast in light mode, desktop and phone), `calendar-bars` (readable full-name event bars, seven equal
 columns at desktop / laptop / phone widths), `privacy` (with Privacy Mode on, every page, pop-up, chart and
 tooltip is swept for a readable amount), `live-markers` (the six one-tap buttons, finish-later, tag filters,
@@ -358,6 +363,10 @@ text colours. Write new text colours with those instead of `rgba(255,255,255,…
   deliberate overwrite, and it keeps a copy of what it replaced (undo toast +
   `↩ UNDO LAST RESTORE`). Small single values (bankroll, wallet, goals) are still
   last-write-wins; the Treasury **bankroll check** flags any drift.
+- Every save is marked **unconfirmed** (`pending_saves` in localStorage: the key and a token) until the
+  cloud answers. Unconfirmed changes are sent again on reconnect, on sign-in, after leaving demo mode and
+  30 seconds after a refused write, and an unconfirmed bankroll, wallet or timer is never replaced by the
+  cloud's older copy. If two devices change the bankroll while one is unconfirmed, the last one sent wins.
 - Synced lists start as one Firestore document. Before a logical list reaches Firestore's 1 MiB
   document cap, `js/data/sync.js` atomically converts it to a manifest plus conservative chunks;
   realtime sync and weekly backups reassemble those chunks transparently. The Home **Data safety**
