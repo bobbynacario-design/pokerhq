@@ -3,8 +3,8 @@ import {
   resolveLegacyLocalStorageKey,
   resolveLocalStorageKey,
   resolveLocalReadKeys
-} from "./data/config.js?v=20261225c";
-import { initSync } from "./data/sync.js?v=20261225c";
+} from "./data/config.js?v=20261225d";
+import { initSync } from "./data/sync.js?v=20261225d";
 
 window.PokerHQConfig = Object.assign({}, window.PokerHQConfig || {}, {
   resolveProfileConfig,

@@ -31,11 +31,19 @@ function liveBlindIsOld(c){return !!c&&c.bigBlind>0&&!!c.blindLevel&&c.blindLeve
 function noteStackChange(key){
   var d=_activeSessionDraft,c=d.liveClock,now=Date.now(),S=PokerHQStackLog;
   if(key==='chips')setStackLog(S.record(d.stackLog,{now:now,elapsedMs:liveElapsedMs(),chips:c.chips,bigBlind:c.bigBlind,oldBlind:liveBlindIsOld(c),level:c.level,bullet:d.bullets||1}));
-  else if(key==='bigBlind')setStackLog(S.setBlind(d.stackLog,c.bigBlind,c.level,now));
-  else if(key==='level')setStackLog(S.setLevel(d.stackLog,c.level,now));
+  else if(key==='bigBlind')setStackLog(S.setBlind(d.stackLog,c.bigBlind,c.level,now,d.bullets||1));
+  else if(key==='level')setStackLog(S.setLevel(d.stackLog,c.level,now,d.bullets||1));
   else return;
   if(key!=='chips')setMarkerLevel();
-  if(c.chips>0&&c.bigBlind>0)setLiveMarkerContext('stack',String(PokerHQLiveClock.snapshot(c,now).bb));
+  if(key==='chips'||(c.chips>0&&c.bigBlind>0))setLiveMarkerContext('stack',c.chips>0&&c.bigBlind>0?String(PokerHQLiveClock.snapshot(c,now).bb):'');
+}
+// A new bullet keeps the room clock, never the previous entry's chips. Undoing
+// a re-entry or removing an update may expose a stack from a different bullet.
+function restoreBulletStack(d,log){
+  var last=log&&log[log.length-1], c=d.liveClock;
+  var chips=last&&last.bullet===(d.bullets||1)?last.chips:0;
+  if(c)c.chips=chips;
+  d.liveStack=chips&&c&&c.bigBlind>0?String(PokerHQLiveClock.snapshot(c,Date.now()).bb):'';
 }
 function setMarkerLevel(){var c=_activeSessionDraft.liveClock;setLiveMarkerContext('level','L'+c.level+(c.bigBlind>0&&!liveBlindIsOld(c)?' BB '+c.bigBlind.toLocaleString():''));}
 // The tournament day keeps its own copy, so the history follows it to another device and into the result.
@@ -45,9 +53,9 @@ function setStackLog(log){
   if(typeof saveMultiDayStack==='function')saveMultiDayStack(log);
 }
 // For undo: everything a stack, blind or level change touches.
-function liveClockState(){var d=_activeSessionDraft;return JSON.parse(JSON.stringify({key:d.key,liveClock:d.liveClock||null,stackLog:d.stackLog||[],liveStack:d.liveStack||'',liveLevel:d.liveLevel||''}));}
+function liveClockState(){var d=_activeSessionDraft;return JSON.parse(JSON.stringify({key:d.key,bullet:d.bullets||1,liveClock:d.liveClock||null,stackLog:d.stackLog||[],liveStack:d.liveStack||'',liveLevel:d.liveLevel||''}));}
 function restoreLiveClockState(state){
-  var d=_activeSessionDraft;if(!d||d.key!==state.key)return;
+  var d=_activeSessionDraft;if(!d||d.key!==state.key||(d.bullets||1)!==state.bullet)return;
   var c=d.liveClock,was=state.liveClock||{level:1,chips:0,bigBlind:0};
   // Undoing a new level brings its clock back. Undoing a number leaves a clock paused or started since alone.
   if(c&&c.level!==was.level&&state.liveClock)d.liveClock=was;

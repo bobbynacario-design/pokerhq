@@ -158,10 +158,15 @@ suite("table mode", async ({ ok, out }) => {
   assert.equal(await page.locator("#page-sessions.active").count(), 1);
   ok("Back closes the hand form, then Table Mode, and stays on Play");
 
-  // 9. a refresh keeps the history
+  // 9. A refresh keeps the history. The fake cloud lives in the page, so
+  // carry its records across reload to avoid simulating a remote deletion.
+  const cloud = await page.evaluate(() => [...__cloud.docs]);
   await page.reload();
   await page.waitForFunction(() => typeof window.__authCallback === "function");
-  await page.evaluate((u) => { __authCallback(u); }, OWNER);
+  await page.evaluate(({ cloud, user }) => {
+    for (const [key, value] of cloud) __cloud.docs.set(key, value);
+    __authCallback(user);
+  }, { cloud, user: OWNER });
   await page.waitForTimeout(400);
   await page.evaluate(() => { const o = document.getElementById("onboarding-overlay"); if (o) o.style.display = "none"; switchGroup("play", "sessions"); });
   await page.locator("#play-active-session-wrap .tm-open").click();
@@ -169,12 +174,22 @@ suite("table mode", async ({ ok, out }) => {
   assert.equal((await draft()).stackLog.length, 3);
   ok("the history and clock survive a refresh");
 
-  // 10. a re-entry: the old stack is flagged, and the chart starts a new line
+  // 10. a re-entry: retain the blind and history but never stamp old chips onto a new hand.
   await page.evaluate(() => { updateBulletCount(1); if (_activeSessionDraft.bullets === 1) updateBulletCount(1, true); });   // confirms the budget review if it asks
-  assert.match(await text("trend"), /last bullet/);
+  assert.match(await text("trend"), /New bullet/);
+  assert.equal(await text("stack"), "Add your stack");
+  assert.equal((await draft()).liveStack, "");
+  await page.locator('#tm-markers [data-kind="icm"]').click();
+  assert.deepEqual(await page.evaluate(() => [hands[0].marker.stack || "", hands[0].marker.level]), ["", "L8 BB 2,000"]);
+  await page.evaluate(() => { setLiveClockField("bigBlind", 2000); });
+  assert.equal((await draft()).liveStack, "", "blind updates cannot bring back a previous bullet's stack");
   await minutesPass(10);
-  await tap("UPDATE STACK");
+  await tap("ADD STACK");
   await typeNumber("40000");
+  assert.equal((await draft()).liveStack, "20");
+  await page.locator('#tm-markers [data-kind="tilt"]').click();
+  assert.equal(await page.evaluate(() => hands[0].marker.stack), "20bb");
+  await page.locator("#undo-toast .toast-btn").click();
   assert.equal(await text("trend"), "");
   assert.equal(await page.locator("#tm-chart polyline").count(), 2);
   assert.match(await page.locator("#tm-chart .sc-notes").innerText(), /gap in the line/);

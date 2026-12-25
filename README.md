@@ -47,6 +47,11 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
 - PLAY has a compact result form, with tournament details, trips, staking and
   mental ratings in optional panels. The active session's **Log result** action
   jumps straight to the form. Editing a saved result opens its optional details.
+- Save or cancel an open History edit before starting another session. Starting
+  the same calendar event returns to its active session. For a different event,
+  resume the current session, review the result and use **Log result & start**
+  to switch, or confirm discard. Discard keeps captured hands in Hand History
+  without linking them to the next event. Multi-day play still requires saving the day.
 - REVIEW opens the Inbox. **History** is a separate page for completed sessions,
   debriefs, staking summaries, exports and backup/restore. Logging and editing
   stay in PLAY; older links to `review/sessions` still open History.
@@ -131,6 +136,9 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
 - **Table Mode** (on the session card) is the same session as a full-screen, large-type view: level clock,
   stack in BB, hand markers and the **stack history**. `js/features/table-mode.js` only changes the text of
   fixed elements in `#modal-table`, so a sync or a clock tick can't interrupt typing or a tap.
+- Stack corrections within a minute replace the latest count only on the same level and bullet.
+  Re-entry keeps the clock, blind and history. Enter a fresh stack before new hand markers
+  can show a stack size.
 - Every stack typed there or in the clock panel becomes an entry `{at, elapsedMs, chips, bigBlind, level,
   bullet}` in `stackLog` (`js/data/stack-log.js` has the rules). It lives on the local draft, is saved on the
   finished session, and for a multi-day tournament on each day's segment (`tournament.segments[].stackLog`,

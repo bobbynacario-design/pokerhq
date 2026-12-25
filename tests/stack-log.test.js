@@ -31,6 +31,16 @@ test("a corrected number within a minute replaces the entry, but not across a re
   assert.deepEqual(log.map((e) => e.chips), [52000, 40000, 41000], "exactly a minute later is a new entry");
 });
 
+test("quick corrections respect both level and bullet boundaries", () => {
+  let log = add([], 0, 50000, { bigBlind: 1000 });
+  log = add(log, 0.25, 40000, { bigBlind: 2000, level: 6 });
+  assert.deepEqual(log.map(S.bb), [50, 20]);
+  log = add(log, 0.5, 42000, { bigBlind: 2000, level: 6 });
+  assert.deepEqual(log.map(S.bb), [50, 21], "a typo at the same level still replaces one entry");
+  assert.deepEqual(S.setBlind(log, 3000, 6, T0 + 35000, 2), log);
+  assert.deepEqual(S.setLevel(log, 7, T0 + 35000, 2), log);
+});
+
 test("entries stay in time order when the session clock is not running or was reset", () => {
   let log = S.record([], { now: T0, elapsedMs: null, chips: 1000 });
   log = S.record(log, { now: T0 + 30 * MIN, elapsedMs: null, chips: 2000 });

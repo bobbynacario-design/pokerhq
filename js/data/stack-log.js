@@ -6,8 +6,7 @@
 // Pure logic, loaded as a classic script (window.PokerHQStackLog) and importable from Node for
 // tests/stack-log.test.js. Every function returns a new list and never changes the one it is given.
 (function (root) {
-  // Numbers typed within a minute of each other are one update: a corrected typo, or the stack and then
-  // the new blind.
+  // A quick correction is one update only within the same bullet and blind level.
   var SAME_UPDATE_MS = 60000;
   var MAX_ENTRIES = 200;
 
@@ -39,7 +38,7 @@
     if (last && (elapsed === null || elapsed < last.elapsedMs)) elapsed = last.elapsedMs + Math.max(0, o.now - last.at);
     var entry = { at: o.now, elapsedMs: elapsed || 0, chips: chips, bigBlind: num(o.bigBlind), level: num(o.level) || 1, bullet: bullet };
     if (entry.bigBlind && o.oldBlind) entry.oldBlind = true;
-    if (last && last.bullet === bullet && isRecent(last, o.now)) list.pop();
+    if (last && last.bullet === bullet && last.level === entry.level && isRecent(last, o.now)) list.pop();
     list.push(entry);
     return list.slice(-MAX_ENTRIES);
   }
@@ -48,9 +47,10 @@
 
   // The big blind for a level was entered: use it for that level's entries that had none (or an older
   // level's), and for one typed within the last minute. Entries from other levels keep theirs.
-  function setBlind(log, bigBlind, level, now) {
+  function setBlind(log, bigBlind, level, now, bullet) {
     var list = copy(log), blind = num(bigBlind);
     if (blind) list.forEach(function (e, i) {
+      if (bullet && e.bullet !== bullet) return;
       if (e.level !== level || (e.bigBlind && !e.oldBlind && !(i === list.length - 1 && isRecent(e, now)))) return;
       e.bigBlind = blind;
       delete e.oldBlind;
@@ -59,9 +59,9 @@
   }
 
   // The level number was corrected (not advanced): an entry typed in the last minute belongs to it.
-  function setLevel(log, level, now) {
+  function setLevel(log, level, now, bullet) {
     var list = copy(log), last = list[list.length - 1];
-    if (last && num(level) && isRecent(last, now)) last.level = num(level);
+    if (last && (!bullet || last.bullet === bullet) && num(level) && isRecent(last, now)) last.level = num(level);
     return list;
   }
 

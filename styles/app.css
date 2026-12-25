@@ -1712,6 +1712,12 @@ body.light .view-btn.active,body.light .cal-venue-select.active{color:var(--gold
 .session-options{margin-bottom:.65rem}
 .session-options>summary,#play-sync-details>summary,#bankroll-settings>summary{font-family:var(--sans);font-size:.875rem}
 .session-form-actions{margin-top:1rem;gap:.75rem}
+#session-save-next[hidden]{display:none}
+#session-save-next,#modal-session-switch .sec-action{width:100%;min-height:44px;font-size:.875rem;white-space:normal;overflow-wrap:anywhere}
+#modal-session-switch .sec-action:not(.primary){color:var(--ink)}
+#session-save-next,#modal-session-switch .session-form-hint{margin-top:1rem}
+#session-switch-message{overflow-wrap:anywhere}
+#modal-session-switch #session-switch-discard{color:var(--red)}
 .session-form-actions .sec-action{min-height:44px;font-size:.875rem}
 .history-exports{margin-top:1.25rem}
 .md-section{margin:1rem 0 1.25rem;min-width:0}

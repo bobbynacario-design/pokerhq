@@ -33,7 +33,7 @@ function openMultiDayTournament(){
 function openMultiDayNext(id,kind){
   if(!mdCanStart())return;
   var run=mdRun(id);if(!run)return;
-  if(_activeSessionDraft&&(_timerInterval||_activeSessionDraft.name)){alert('Save or finish the active session before starting another day.');return;}
+  if(_activeSessionDraft||_timerInterval||_timerElapsed>0){alert('Save or finish the active session before starting another day.');return;}
   var sources=PokerHQMultiDay.bags(run), last=run.segments[run.segments.length-1], source=sources[sources.length-1];
   _mdContext={mode:'next',runId:id,kind:kind};
   var body='<p>'+esc(run.name)+' · '+esc(run.venue)+'</p>';
@@ -87,7 +87,7 @@ function mdSeedStack(seed,segment){
   if(segment.stackLog&&segment.stackLog.length){
     var last=segment.stackLog[segment.stackLog.length-1];seed.stackLog=segment.stackLog;
     if(!clock)clock=seed.liveClock={level:last.level,minutes:30,breakMinutes:60,remaining:1800000,played:0,running:false,startedAt:Date.now(),nextBreak:3600000,configured:true};
-    if(!known)Object.assign(clock,{chips:last.chips,bigBlind:last.bigBlind});
+    if(!known)Object.assign(clock,{chips:last.bullet===(seed.bullets||1)?last.chips:0,bigBlind:last.bigBlind});
   }else if(segment.startingStack&&clock){
     seed.stackLog=PokerHQStackLog.record([],{now:Date.now(),elapsedMs:0,chips:segment.startingStack,bigBlind:clock.bigBlind,level:clock.level});
     segment=Object.assign({},segment,{stackLog:seed.stackLog});
@@ -153,13 +153,13 @@ function mdLinkHands(run,session){
 }
 function continueMultiDayTournament(id){var run=mdRun(id);if(!run)return;var segment=run.segments.find(function(s){return s.status==='playing';});if(!segment)return;
   if(!mdCanStart())return;
-  if(_activeSessionDraft&&_activeSessionDraft.tournamentRunId!==id&&(_activeSessionDraft.name||_timerInterval)){alert('Save or finish the active session first.');return;}
+  if(_activeSessionDraft&&_activeSessionDraft.tournamentRunId!==id){alert('Save or finish the active session first.');return;}
   if(_activeSessionDraft&&_activeSessionDraft.tournamentRunId===id&&_activeSessionDraft.runSegmentId===segment.id){switchGroup('play','sessions');return;}
   resetTimerState();clearSessionForm();mdDraft(run,segment);
 }
 function logMultiDayResult(id){var run=mdRun(id);if(!run)return;
   if(!mdCanStart())return;
-  if(_activeSessionDraft&&_activeSessionDraft.tournamentRunId!==id&&(_activeSessionDraft.name||_timerInterval)){alert('Save or finish the active session first.');return;}
+  if(_activeSessionDraft&&_activeSessionDraft.tournamentRunId!==id){alert('Save or finish the active session first.');return;}
   if(run.segments.some(function(s){return s.status==='playing';})){continueMultiDayTournament(id);jumpToSessionResult();return;}
   var lastDate=PokerHQMultiDay.summary(run).lastDate;
   clearSessionForm();resetTimerState();replaceActiveSessionDraft({key:'final-'+id,tournamentRunId:id,name:run.name,venue:run.venue,structure:run.structure,date:todayLocal()>lastDate?todayLocal():lastDate});

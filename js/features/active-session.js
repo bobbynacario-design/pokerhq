@@ -80,6 +80,9 @@ function hydrateResultDraft(force) {
 
 function initActiveSessionFeature() {
   _activeSessionDraft = readScopedUiJson(ACTIVE_SESSION_DRAFT_STORAGE_KEY, LEGACY_ACTIVE_SESSION_DRAFT_STORAGE_KEY, null);
+  // Older drafts could carry the previous bullet's chips into a re-entry.
+  var d = _activeSessionDraft, log = d && d.stackLog;
+  if (log && log.length && d.liveClock && d.liveClock.chips && log[log.length-1].bullet !== (d.bullets || 1)) restoreBulletStack(d, log);
 }
 
 // How close each synced list is to Firestore's 1 MiB document limit. Measuring
@@ -162,6 +165,7 @@ function persistActiveSessionDraft() {
 }
 
 function replaceActiveSessionDraft(seed) {
+  clearNextSessionAction();
   _activeSessionDraft = {
     key: 'draft-'+Date.now(),
     bullets: 1,
@@ -524,6 +528,7 @@ function renderActiveSessionSurface() {
 }
 
 function jumpToSessionResult() {
+  if (sessionEditInProgress()) return;
   switchGroup('play','sessions');
   var elapsed = _timerInterval ? Date.now() - _timerStart : _timerElapsed;
   var hours = document.getElementById('s-hours');
@@ -566,7 +571,9 @@ function applyQuickCheckin(mode) {
 function updateBulletCount(delta,reviewed) {
   if (typeof mdActive==='function' && mdActive() && mdSegment(mdActive()) && mdSegment(mdActive()).kind==='day') return;
   ensureActiveSessionDraft();
+  var previous = _activeSessionDraft.bullets || 1;
   if (!changeReentryBullet(delta,reviewed)) return;
+  if (previous !== _activeSessionDraft.bullets) restoreBulletStack(_activeSessionDraft, delta < 0 ? _activeSessionDraft.stackLog : []);
   persistActiveSessionDraft();
 }
 
@@ -640,6 +647,7 @@ function cancelSessionStart() {
 }
 
 function startSessionFromHome() {
+  if (sessionEditInProgress()) return;
   switchGroup('play','sessions');
   if (!_activeSessionDraft) {
     replaceActiveSessionDraft({ date:todayLocal() });
@@ -650,6 +658,7 @@ function startSessionFromHome() {
 
 function startTimer() {
   if (_timerInterval) return;
+  if (sessionEditInProgress()) return;
   ensureActiveSessionDraft({ date:document.getElementById('s-date').value || todayLocal() });
   if (!_readinessBypass && !_timerElapsed && !(_activeSessionDraft && _activeSessionDraft.readiness)) {
     openReadinessCheck();
@@ -793,10 +802,85 @@ function clearRatings() {
   });
 }
 
+// History and active play share the result form. Never seed a new session
+// into an edit, or silently throw away an unfinished edit.
+function sessionEditInProgress() {
+  if (!_editingSessionId) return false;
+  switchGroup('play','sessions');
+  document.getElementById('session-edit-banner').scrollIntoView({block:'center'});
+  alert('Save or cancel the History edit before continuing with live play.');
+  return true;
+}
+
+function clearNextSessionAction() {
+  var button = document.getElementById('session-save-next');
+  button.hidden = true;
+  button.onclick = null;
+  button.textContent = '';
+}
+
+function offerSessionSwitch(t) {
+  var draft = _activeSessionDraft;
+  var title = getActiveSessionLabel() || 'Your current session';
+  document.getElementById('session-switch-message').textContent = title + ' is still open. Start ' + t.name + ' instead?';
+  function current() {
+    return draft === _activeSessionDraft && !_editingSessionId && !mdActive();
+  }
+  document.getElementById('session-switch-resume').onclick = function() {
+    closeModal('modal-session-switch');
+    clearNextSessionAction();
+    switchGroup('play','sessions');
+  };
+  document.getElementById('session-switch-review').onclick = function() {
+    closeModal('modal-session-switch');
+    if (!current()) return;
+    jumpToSessionResult();
+    // Only this explicit submit starts another event. Normal logging, a failed
+    // validation or a later edit must never trigger a deferred switch.
+    var button = document.getElementById('session-save-next');
+    button.textContent = 'LOG RESULT & START ' + t.name;
+    button.hidden = false;
+    button.onclick = function() {
+      if (current()) addSession(t.id);
+      else clearNextSessionAction();
+    };
+  };
+  document.getElementById('session-switch-discard').onclick = function() {
+    if (!current() || !tourneys.some(function(x){ return x.id === t.id; })) {
+      closeModal('modal-session-switch');
+      return;
+    }
+    if (!confirm('Discard the current draft and start ' + t.name + '? This cannot be undone.')) return;
+    closeModal('modal-session-switch');
+    // Keep captured hands available for manual linking in Hand History.
+    var detached = false;
+    hands.forEach(function(h) {
+      if (draft && draft.key && h.pendingSessionKey === draft.key && !h.sessionId) {
+        delete h.pendingSessionKey;
+        detached = true;
+      }
+    });
+    if (detached) save('hands', hands);
+    endActiveSession();
+    startSessionFromTourney(t.id);
+  };
+  openModal('modal-session-switch');
+}
+
 function startSessionFromTourney(tid) {
+  if (sessionEditInProgress()) return;
   if (typeof mdActive === 'function' && mdActive()) { alert('Save the active tournament day before starting another event.'); return; }
   var t = tourneys.find(function(x){ return x.id===tid; });
   if (!t) return;
+  if (_activeSessionDraft && _activeSessionDraft.tourneyId === tid) {
+    clearNextSessionAction();
+    switchGroup('play','sessions');
+    return;
+  }
+  if (_activeSessionDraft || _timerInterval || _timerElapsed > 0) {
+    offerSessionSwitch(t);
+    return;
+  }
   var rawDate = t.date || '';
   var parsedDate = '';
   var MONTHS = {january:'01',february:'02',march:'03',april:'04',may:'05',june:'06',july:'07',august:'08',september:'09',october:'10',november:'11',december:'12'};
@@ -807,8 +891,6 @@ function startSessionFromTourney(tid) {
     parsedDate = dm[3]+'-'+mon+'-'+day;
   }
   clearSessionForm();
-  clearActiveSessionDraft();
-  resetTimerState();
   replaceActiveSessionDraft({
     date: parsedDate || todayLocal(),
     tourneyId: t.id,
@@ -817,16 +899,7 @@ function startSessionFromTourney(tid) {
     structure: normalizeFormat(t.structure),
     buyin: t.buyin || 0
   });
+  hydrateSessionFormFromDraft(true);
   switchGroup('play','sessions');
-  setTimeout(function(){
-    document.getElementById('s-name').value  = t.name || '';
-    document.getElementById('s-venue').value = t.venue || '';
-    document.getElementById('s-structure').value = normalizeFormat(t.structure);
-    document.getElementById('s-buyin').value = t.buyin || '';
-    document.getElementById('s-date').value = parsedDate || todayLocal();
-    syncActiveDraftFromForm();
-    var fc = document.getElementById('session-log-form');
-    if (fc) fc.scrollIntoView({behavior:'smooth', block:'start'});
-    startTimer();
-  }, 200);
+  startTimer();
 }

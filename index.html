@@ -13,8 +13,8 @@
 <title>PokerHQ — Tournament Intelligence</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261225c"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261225c">
+<script type="module" src="./js/app.js?v=20261225d"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261225d">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -583,6 +583,7 @@
     </div>
 </div></details>
 
+    <button type="button" id="session-save-next" class="sec-action primary" hidden></button>
     <div class="form-row session-form-actions">
       <button class="sec-action primary" id="session-submit-btn" onclick="addSession()">LOG SESSION</button>
       <button class="sec-action" onclick="clearSessionForm();if(!_editingSessionId)clearResultDraft()">CLEAR</button>
@@ -2200,56 +2201,56 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261225c"></script>
-<script src="./js/data/multi-day.js?v=20261225c"></script>
-<script src="./js/data/backup-format.js?v=20261225c"></script>
-<script src="./js/data/privacy.js?v=20261225c"></script>
-<script src="./js/data/markers.js?v=20261225c"></script>
-<script src="./js/data/inbox.js?v=20261225c"></script>
-<script src="./js/data/stack-log.js?v=20261225c"></script>
-<script src="./js/data/journey.js?v=20261225c"></script>
-<script src="./js/data/slate.js?v=20261225c"></script>
-<script src="./js/data/trueroi.js?v=20261225c"></script>
-<script src="./js/data/poster.js?v=20261225c"></script>
-<script src="./js/data/merge.js?v=20261225c"></script>
-<script src="./js/data/config-runtime.js?v=20261225c"></script>
-<script src="./js/data/ai-proxy.js?v=20261225c"></script>
-<script src="./js/features/active-session.js?v=20261225c"></script>
-<script src="./js/features/demo-mode.js?v=20261225c"></script>
-<script src="./js/data/pushfold.js?v=20261225c"></script>
-<script src="./js/data/stats.js?v=20261225c"></script>
-<script src="./js/data/drills.js?v=20261225c"></script>
-<script src="./js/data/planning.js?v=20261225c"></script>
-<script src="./js/data/live-clock.js?v=20261225c"></script>
-<script src="./js/data/player-planning.js?v=20261225c"></script>
-<script src="./js/features/reentry-guard.js?v=20261225c"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261225c"></script>
-<script src="./js/features/live-clock.js?v=20261225c"></script>
-<script src="./js/features/table-mode.js?v=20261225c"></script>
-<script src="./js/features/practice-drills.js?v=20261225c"></script>
-<script src="./js/features/demo-tour.js?v=20261225c"></script>
-<script src="./js/data/icm.js?v=20261225c"></script>
-<script src="./js/features/calculator.js?v=20261225c"></script>
-<script src="./js/features/staking.js?v=20261225c"></script>
-<script src="./js/features/package-report.js?v=20261225c"></script>
-<script src="./js/features/review.js?v=20261225c"></script>
-<script src="./js/features/calendar.js?v=20261225c"></script>
-<script src="./js/features/slate-optimizer.js?v=20261225c"></script>
-<script src="./js/features/study-loop.js?v=20261225c"></script>
-<script src="./js/features/strategy.js?v=20261225c"></script>
-<script src="./js/features/hands.js?v=20261225c"></script>
-<script src="./js/features/live-markers.js?v=20261225c"></script>
-<script src="./js/features/review-inbox.js?v=20261225c"></script>
-<script src="./js/features/trips.js?v=20261225c"></script>
-<script src="./js/features/poster-import.js?v=20261225c"></script>
-<script src="./js/features/treasury.js?v=20261225c"></script>
-<script src="./js/features/bankroll-chart.js?v=20261225c"></script>
-<script src="./js/features/library.js?v=20261225c"></script>
-<script src="./js/features/push.js?v=20261225c"></script>
-<script src="./js/features/onboarding.js?v=20261225c"></script>
-<script src="./js/features/daily-drill.js?v=20261225c"></script>
-<script src="./js/features/today-glance.js?v=20261225c"></script>
-<script src="./js/features/multi-day.js?v=20261225c"></script>
+<script src="./js/data/util.js?v=20261225d"></script>
+<script src="./js/data/multi-day.js?v=20261225d"></script>
+<script src="./js/data/backup-format.js?v=20261225d"></script>
+<script src="./js/data/privacy.js?v=20261225d"></script>
+<script src="./js/data/markers.js?v=20261225d"></script>
+<script src="./js/data/inbox.js?v=20261225d"></script>
+<script src="./js/data/stack-log.js?v=20261225d"></script>
+<script src="./js/data/journey.js?v=20261225d"></script>
+<script src="./js/data/slate.js?v=20261225d"></script>
+<script src="./js/data/trueroi.js?v=20261225d"></script>
+<script src="./js/data/poster.js?v=20261225d"></script>
+<script src="./js/data/merge.js?v=20261225d"></script>
+<script src="./js/data/config-runtime.js?v=20261225d"></script>
+<script src="./js/data/ai-proxy.js?v=20261225d"></script>
+<script src="./js/features/active-session.js?v=20261225d"></script>
+<script src="./js/features/demo-mode.js?v=20261225d"></script>
+<script src="./js/data/pushfold.js?v=20261225d"></script>
+<script src="./js/data/stats.js?v=20261225d"></script>
+<script src="./js/data/drills.js?v=20261225d"></script>
+<script src="./js/data/planning.js?v=20261225d"></script>
+<script src="./js/data/live-clock.js?v=20261225d"></script>
+<script src="./js/data/player-planning.js?v=20261225d"></script>
+<script src="./js/features/reentry-guard.js?v=20261225d"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261225d"></script>
+<script src="./js/features/live-clock.js?v=20261225d"></script>
+<script src="./js/features/table-mode.js?v=20261225d"></script>
+<script src="./js/features/practice-drills.js?v=20261225d"></script>
+<script src="./js/features/demo-tour.js?v=20261225d"></script>
+<script src="./js/data/icm.js?v=20261225d"></script>
+<script src="./js/features/calculator.js?v=20261225d"></script>
+<script src="./js/features/staking.js?v=20261225d"></script>
+<script src="./js/features/package-report.js?v=20261225d"></script>
+<script src="./js/features/review.js?v=20261225d"></script>
+<script src="./js/features/calendar.js?v=20261225d"></script>
+<script src="./js/features/slate-optimizer.js?v=20261225d"></script>
+<script src="./js/features/study-loop.js?v=20261225d"></script>
+<script src="./js/features/strategy.js?v=20261225d"></script>
+<script src="./js/features/hands.js?v=20261225d"></script>
+<script src="./js/features/live-markers.js?v=20261225d"></script>
+<script src="./js/features/review-inbox.js?v=20261225d"></script>
+<script src="./js/features/trips.js?v=20261225d"></script>
+<script src="./js/features/poster-import.js?v=20261225d"></script>
+<script src="./js/features/treasury.js?v=20261225d"></script>
+<script src="./js/features/bankroll-chart.js?v=20261225d"></script>
+<script src="./js/features/library.js?v=20261225d"></script>
+<script src="./js/features/push.js?v=20261225d"></script>
+<script src="./js/features/onboarding.js?v=20261225d"></script>
+<script src="./js/features/daily-drill.js?v=20261225d"></script>
+<script src="./js/features/today-glance.js?v=20261225d"></script>
+<script src="./js/features/multi-day.js?v=20261225d"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2668,6 +2669,7 @@ function backersToText(backers) {
 function editSession(id) {
   var s = sessions.find(function(x){ return x.id===id; });
   if (!s) return;
+  clearNextSessionAction();
   closeModal('modal-session-detail');
   _editingSessionId = id;
   switchGroup('play','sessions');
@@ -2746,7 +2748,7 @@ function buyinFieldIsValid(id) {
   if (problem) showFieldProblem(id, problem.message);
   return !problem;
 }
-function addSession() {
+function addSession(nextTourneyId) {
   if (!sessionFormIsValid()) return;
   if (typeof prepareMultiDayFinal === 'function' && !prepareMultiDayFinal()) return;
   var buyin  = parseFloat(document.getElementById('s-buyin').value)||0;
@@ -2869,11 +2871,16 @@ function addSession() {
   endActiveSession();
   // Show gentle toast — not a blocking dialog
   showSessionToast(fmtCur(pnl), s.id);
+  if (nextTourneyId != null && tourneys.some(function(t){ return t.id === nextTourneyId; })) {
+    startSessionFromTourney(nextTourneyId);
+    return;
+  }
   switchGroup('review','sessions');
   setTimeout(function(){ viewSessionDetail(s.id, true); }, 140);
 }
 
 function clearSessionForm() {
+  clearNextSessionAction();
   ['s-buyin','s-rebuy','s-hours'].forEach(function(id){document.getElementById(id).readOnly=false;});
   clearRatings();
   setSessionOptionsOpen(false);
@@ -3613,6 +3620,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </div>
 
 <!-- Pre-Session Readiness Modal -->
+<div class="modal-overlay" id="modal-session-switch">
+  <div class="modal">
+    <h2 class="modal-title">Session in progress</h2>
+    <p id="session-switch-message"></p>
+    <p class="session-form-hint">Review and log the current result before switching, or discard the draft. Discarding keeps hands in Hand History but removes the timer, stack history and unsaved result.</p>
+    <div class="surface-actions">
+      <button class="sec-action primary" id="session-switch-resume">RESUME SESSION</button>
+      <button class="sec-action" id="session-switch-review">REVIEW RESULT &amp; START NEXT</button>
+      <button class="sec-action" id="session-switch-discard">DISCARD &amp; START NEXT</button>
+      <button class="sec-action" onclick="closeModal('modal-session-switch')">CANCEL</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-readiness">
   <div class="modal" style="max-width:620px">
     <div class="modal-title">Pre-Session Readiness</div>

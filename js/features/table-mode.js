@@ -65,7 +65,7 @@ function refreshTableMode() {
   tmText('blind-note', liveBlindIsOld(c) ? 'From level ' + c.blindLevel + '. Tap to update it.' : '');
   tmShow('break', !!c.started && snap.breakDue);
 
-  var chips = c.chips > 0 ? c.chips : 0, newBullet = chips && last && (d.bullets || 1) > last.bullet;
+  var chips = c.chips > 0 ? c.chips : 0, newBullet = last && (d.bullets || 1) !== last.bullet;
   var big = !chips ? 'Add your stack' : c.bigBlind > 0 ? (snap.bb >= 100 ? Math.round(snap.bb) : snap.bb).toLocaleString() + ' BB' : chips >= 1e6 ? Math.round(chips / 1e4) / 100 + 'M' : chips.toLocaleString();
   tmText('stack', big);
   tmEl('stack').classList.toggle('empty', !chips);
@@ -73,7 +73,7 @@ function refreshTableMode() {
   tmText('stack-sub', !chips ? 'Type your chip count to start the history.' :
     (c.bigBlind > 0 ? chips.toLocaleString() + ' chips' : (chips >= 1e6 ? chips.toLocaleString() + ' chips' : 'chips') + ' · set the big blind to see BB') + (last && last.chips === chips ? ' · ' + tmAgo(Date.now() - last.at) : ''));
   var trend = PokerHQStackLog.trend(log);
-  tmText('trend', newBullet ? 'This is your last bullet’s stack. Update it.' :
+  tmText('trend', newBullet ? 'New bullet. Enter your current stack.' :
     !trend || !chips ? '' : (trend.change > 0 ? '▲ +' : trend.change < 0 ? '▼ −' : 'No change') + (trend.change ? Math.abs(trend.change).toLocaleString() + ' ' + trend.unit : '') + ' over ' + playedSpan(trend.overMs));
   tmText('chips-btn', chips ? 'UPDATE STACK' : 'ADD STACK');
 
@@ -161,10 +161,9 @@ function tmFinish() {
 }
 
 function removeStackEntry(at) {
-  var before = liveClockState(), d = _activeSessionDraft, log = PokerHQStackLog.remove(d.stackLog, at), last = log[log.length - 1];
+  var before = liveClockState(), d = _activeSessionDraft, log = PokerHQStackLog.remove(d.stackLog, at);
   if (d.liveClock && d.stackLog[d.stackLog.length - 1].at === at) {   // it was the current stack: go back to the one before
-    d.liveClock.chips = last ? last.chips : 0;
-    setLiveMarkerContext('stack', last && d.liveClock.bigBlind > 0 ? String(PokerHQLiveClock.snapshot(d.liveClock, Date.now()).bb) : '');
+    restoreBulletStack(d,log);
   }
   setStackLog(log);
   persistActiveSessionDraft();
