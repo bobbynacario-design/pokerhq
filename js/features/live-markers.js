@@ -21,16 +21,20 @@ function describeHandMarker(h) {
   return M && h && h.marker ? M.describeMarker(h, markerClockLabel(h.marker.at)) : '';
 }
 
+// The six buttons, shared with Table Mode.
+function markerButtonsHtml() {
+  return window.PokerHQMarkers.KINDS.map(function(k) {
+    return '<button class="lm-btn lm-' + k.id + '" data-kind="' + k.id + '" onclick="addLiveMarker(\'' + k.id + '\')" aria-label="Mark: ' + esc(k.label) + '. ' + esc(k.hint) + '">' +
+      '<span class="lm-icon" aria-hidden="true">' + k.icon + '</span><span class="lm-label">' + esc(k.label) + '</span></button>';
+  }).join('');
+}
+
 // The six big buttons, the optional stack / level, and the last few markers of this session.
 // Rendered inside the active-session card (Home and Play), so nothing here uses an element id.
 function liveMarkersHtml() {
   var M = window.PokerHQMarkers;
   if (!M) return '';
   var d = _activeSessionDraft || {};
-  var buttons = M.KINDS.map(function(k) {
-    return '<button class="lm-btn lm-' + k.id + '" data-kind="' + k.id + '" onclick="addLiveMarker(\'' + k.id + '\')" aria-label="Mark: ' + esc(k.label) + '. ' + esc(k.hint) + '">' +
-      '<span class="lm-icon" aria-hidden="true">' + k.icon + '</span><span class="lm-label">' + esc(k.label) + '</span></button>';
-  }).join('');
   var recent = d.key ? hands.filter(function(h) { return h.marker && h.pendingSessionKey === d.key; }).sort(function(a, b) { return b.marker.at - a.marker.at; }).slice(0, 3) : [];
   var recentHtml = recent.length
     ? '<div class="lm-recent">' + recent.map(function(h) {
@@ -41,7 +45,7 @@ function liveMarkersHtml() {
     : '';
   return '<div class="live-markers"><div class="quick-panel-title">Mark this hand · one tap</div>' +
     '<div class="lm-sub">Saved to Hand History with the time. Fill in the details after the hand.</div>' +
-    '<div class="lm-grid">' + buttons + '</div>' +
+    '<div class="lm-grid">' + markerButtonsHtml() + '</div>' +
     '<div class="lm-context">' +
       '<label>Stack <input type="text" inputmode="decimal" data-lm="stack" maxlength="24" placeholder="e.g. 24 (bb)" value="' + esc(d.liveStack || '') + '" oninput="setLiveMarkerContext(\'stack\', this.value)" aria-label="Your current stack in big blinds, optional"></label>' +
       '<label>Level <input type="text" data-lm="level" maxlength="24" placeholder="e.g. L12 800/1600" value="' + esc(d.liveLevel || '') + '" oninput="setLiveMarkerContext(\'level\', this.value)" aria-label="Blind level, optional"></label>' +

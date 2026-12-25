@@ -3,8 +3,8 @@
    half-applied (fresh HTML must pair with fresh JS/CSS); the cache is the
    offline fallback. Cross-origin CDN assets (fonts, jspdf, gstatic modules)
    are stale-while-revalidate. Sync/API traffic is never cached. */
-var CACHE_NAME = 'pokerhq-shell-v85';
-var ASSET_VERSION = '20261225b';
+var CACHE_NAME = 'pokerhq-shell-v86';
+var ASSET_VERSION = '20261225c';
 
 var PRECACHE = [
   './',
@@ -31,10 +31,12 @@ var PRECACHE = [
   './js/data/drills.js',
   './js/data/planning.js',
   './js/data/live-clock.js',
+  './js/data/stack-log.js',
   './js/data/player-planning.js',
   './js/features/reentry-guard.js',
   './js/features/calendar-cleanup.js',
   './js/features/live-clock.js',
+  './js/features/table-mode.js',
   './js/features/practice-drills.js',
   './js/features/demo-tour.js',
   './js/data/config-runtime.js',

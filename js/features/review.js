@@ -243,17 +243,70 @@ function renderSessionDebrief(sid) {
   target.innerHTML = buildSessionDebriefHtml(buildSessionDebrief(session, linkedHands));
 }
 
+function playedSpan(ms) {
+  var min = Math.round(Math.max(0, ms) / 60000);
+  return min < 60 ? min + ' min' : Math.floor(min / 60) + 'h ' + (min % 60) + 'm';
+}
+
+function journeyPointText(p, unit) {
+  var bits = [p.source === 'marker' ? p.title : 'Stack', playedSpan(p.elapsedMs) + ' in'];
+  if (p.chips) bits.push(p.chips.toLocaleString() + ' chips');
+  if (unit === 'BB') bits.push(p.stack.toLocaleString() + ' BB');
+  if (p.level) bits.push(p.level);
+  return bits.join(' · ');
+}
+
+// The stack over the session, used by Table Mode and the session review. One line for each unbroken
+// stack: a re-entry or a new flight starts another. The y axis starts at 0, so height is honest.
+function stackChartHtml(journey) {
+  var pts = journey.points, w = 360, h = 170, left = 42, right = 16, top = 22, bottom = 24;
+  if (!pts.length) return '';
+  var from = pts[0].elapsedMs, to = pts[pts.length - 1].elapsedMs, scale = Math.pow(10, Math.floor(Math.log10(Math.max(1, journey.peak))));
+  var max = [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map(function(n) { return n * scale; }).filter(function(n) { return n >= journey.peak; })[0];
+  function x(p) { return to > from ? left + (w - left - right) * (p.elapsedMs - from) / (to - from) : (left + w - right) / 2; }
+  function y(v) { return h - bottom - (h - top - bottom) * v / max; }
+  function short(n) { return n >= 1e6 ? n / 1e6 + 'M' : n >= 1e4 ? n / 1e3 + 'k' : n.toLocaleString(); }
+  var grid = [0, max / 2, max].map(function(v) {
+    return '<line class="sc-grid" x1="' + left + '" x2="' + (w - right) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (left - 7) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + short(v) + '</text>';
+  }).join('');
+  var lines = [];
+  pts.forEach(function(p, i) {
+    if (!i || p.stint !== pts[i - 1].stint) lines.push([]);
+    lines[lines.length - 1].push(x(p).toFixed(1) + ',' + y(p.stack).toFixed(1));
+  });
+  var r = pts.length > 30 ? 2.5 : 4, last = pts[pts.length - 1];
+  var dots = pts.map(function(p) { return '<circle class="' + (p.source === 'marker' ? 'sc-hand' : 'sc-stack') + '" cx="' + x(p).toFixed(1) + '" cy="' + y(p.stack).toFixed(1) + '" r="' + r + '"/>'; }).join('');
+  var hasHands = pts.some(function(p) { return p.source === 'marker'; }), hasStacks = pts.some(function(p) { return p.source === 'stack'; });
+  var notes = (hasHands && hasStacks ? '<span><i class="sc-key"></i>Stack update</span><span><i class="sc-key hand"></i>Hand marker</span>' : '') + (lines.length > 1 ? '<span>A gap in the line is a re-entry or a new flight.</span>' : '');
+  var spots = pts.map(function(p) { return [Math.round(x(p) * 10) / 10, journeyPointText(p, journey.unit)]; });
+  return '<div class="stack-chart" data-points="' + esc(JSON.stringify(spots)) + '"><div class="sc-read">' + esc(journeyPointText(last, journey.unit)) + '</div>' +
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Stack in ' + (journey.unit === 'BB' ? 'big blinds' : 'chips') + ' over ' + playedSpan(to - from) + ' of play: peak ' + journey.peak.toLocaleString() + ', low ' + journey.low.toLocaleString() + ', last ' + last.stack.toLocaleString() + '">' +
+    '<text x="' + (left - 7) + '" y="10" text-anchor="end">' + journey.unit + '</text>' + grid +
+    lines.map(function(l) { return '<polyline points="' + l.join(' ') + '"/>'; }).join('') + '<line class="sc-cross" y1="' + top + '" y2="' + (h - bottom) + '" x1="-9" x2="-9"/>' + dots +
+    (to > from ? '<text x="' + left + '" y="' + (h - 6) + '">' + playedSpan(from) + '</text><text x="' + (w - right) + '" y="' + (h - 6) + '" text-anchor="end">' + playedSpan(to) + '</text>' : '<text x="' + x(last) + '" y="' + (h - 6) + '" text-anchor="middle">' + playedSpan(to) + '</text>') +
+    '</svg>' + (notes ? '<div class="sc-notes">' + notes + '</div>' : '') + '</div>';
+}
+
+// Point at (or tap) the chart to read the nearest point above it.
+function readStackChart(e) {
+  var svg = e.target && e.target.closest ? e.target.closest('.stack-chart svg') : null;
+  if (!svg) return;
+  var box = svg.getBoundingClientRect(), chart = svg.parentNode, at = (e.clientX - box.left) / box.width * 360;
+  var near = JSON.parse(chart.dataset.points).reduce(function(a, b) { return Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a; });
+  chart.querySelector('.sc-read').textContent = near[1];
+  svg.querySelector('.sc-cross').setAttribute('x1', near[0]);
+  svg.querySelector('.sc-cross').setAttribute('x2', near[0]);
+}
+document.addEventListener('pointermove', readStackChart);
+document.addEventListener('pointerdown', readStackChart);
+
 function buildSessionJourneyHtml(session, linkedHands) {
   if (!window.PokerHQJourney) return '';
-  var journey = window.PokerHQJourney.build(session, linkedHands);
-  if (!journey.points.length) return '<div class="review-card"><div class="review-card-title">Session Journey</div><div class="review-card-copy">Use live stack markers during a session to build the journey chart here.</div></div>';
-  var w=520,h=150,pad=18,maxX=Math.max(1,journey.points[journey.points.length-1].elapsedMs),span=Math.max(1,journey.peak-journey.low);
-  var xy=journey.points.map(function(p){return{p:p,x:pad+(w-pad*2)*(p.elapsedMs/maxX),y:pad+(h-pad*2)*((journey.peak-p.stack)/span)};});
-  if(xy.length===1)xy[0].x=w/2;
-  var poly=xy.map(function(q){return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ');
-  var dots=xy.map(function(q){return '<circle cx="'+q.x+'" cy="'+q.y+'" r="4" fill="var(--gold)"><title>'+esc(q.p.title)+' · '+q.p.stack.toLocaleString()+' BB'+(q.p.level?' · '+esc(q.p.level):'')+'</title></circle>';}).join('');
-  var drop=journey.biggestDrop?' · biggest marked drop '+Math.abs(journey.biggestDrop.delta).toLocaleString():'';
-  return '<div class="review-card" style="margin-bottom:1rem"><div class="review-card-title">Session Journey</div><div class="review-card-copy">'+journey.points.length+' stack checkpoints · peak '+journey.peak.toLocaleString()+' BB · low '+journey.low.toLocaleString()+' BB'+drop+'</div><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Stack journey chart" style="width:100%;height:auto;margin-top:.75rem;overflow:visible"><polyline points="'+poly+'" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg></div>';
+  var journey = window.PokerHQJourney.build(session, linkedHands), n = journey.points.length, unit = ' ' + journey.unit;
+  if (!n) return '<div class="review-card" style="margin-bottom:1rem"><div class="review-card-title">Session Journey</div><div class="review-card-copy">Update your stack in Table Mode during a session and its chart appears here.</div></div>';
+  var drop = journey.biggestDrop ? ' · biggest drop ' + (Math.round(-journey.biggestDrop.delta * 10) / 10).toLocaleString() + unit : '';
+  return '<div class="review-card" style="margin-bottom:1rem"><div class="review-card-title">Session Journey</div><div class="review-card-copy">' + n + ' stack checkpoint' + (n === 1 ? '' : 's') + ' · peak ' + journey.peak.toLocaleString() + unit + ' · low ' + journey.low.toLocaleString() + unit + drop + '</div>' + stackChartHtml(journey) +
+    '<details class="sc-list"><summary>List every checkpoint</summary><ul>' + journey.points.map(function(p) { return '<li>' + esc(journeyPointText(p, journey.unit)) + '</li>'; }).join('') + '</ul></details></div>';
 }
 
 function viewSessionDetail(sid, fromLog) {

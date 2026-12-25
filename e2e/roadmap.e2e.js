@@ -38,7 +38,7 @@ const { boot, openDetails } = require("./lib.js");
     syncGlobalAliases(); viewSessionDetail(sid);
   });
   const journey = await page.textContent("#sd-body");
-  assert.match(journey, /Session Journey/); assert.match(journey, /peak 40 BB/); assert.match(journey, /biggest marked drop 28/);
+  assert.match(journey, /Session Journey/); assert.match(journey, /peak 40 BB/); assert.match(journey, /biggest drop 28 BB/);
   ok("Session detail renders the marker-driven stack journey and largest drop");
   await page.evaluate(() => { closeModal("modal-session-detail"); refreshInboxNow(); switchGroup("review", "inbox"); });
   await page.waitForTimeout(100);
