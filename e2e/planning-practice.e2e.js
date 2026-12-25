@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict');const {boot,out}=require('./lib.js');
+const assert=require('node:assert/strict');const {boot,out,openDetails}=require('./lib.js');
 (async()=>{
   for(const width of [1280,390]){
     const app=await boot({viewport:{width,height:900}});const {page}=app;
@@ -9,6 +9,7 @@ const assert=require('node:assert/strict');const {boot,out}=require('./lib.js');
         {id:2,name:'Okada Sunday Main',date:'2026-10-04',venue:'Okada Manila',buyin:3000,gtd:'1M'},
         {id:3,name:'Okada Monday Side',date:'2026-10-05',venue:'Okada Manila',buyin:1000}
       ];syncGlobalAliases();switchGroup('plan','calendar');});
+      await openDetails(page,'slate-optimizer-card');
       await page.selectOption('#slate-location','okada');await page.fill('#slate-budget','12000');
       await page.fill('#slate-from','2026-10-01');await page.fill('#slate-to','2026-10-10');
       await page.locator('#slate-limits > summary').click();

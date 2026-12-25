@@ -1,6 +1,6 @@
 "use strict";
 const assert = require('node:assert/strict');
-const {boot,out} = require('./lib.js');
+const {boot,out,openDetails} = require('./lib.js');
 
 (async()=>{
   for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
@@ -16,6 +16,7 @@ const {boot,out} = require('./lib.js');
         ]);
         syncGlobalAliases();switchGroup('plan','calendar');
       });
+      await openDetails(page,'slate-optimizer-card');
       assert.equal(await page.inputValue('#slate-location'),'','multiple locations require an intentional choice');
       await page.getByRole('button',{name:'USE CURRENT BANKROLL',exact:true}).click();
       assert.equal(await page.inputValue('#slate-budget'),'123456');

@@ -19,8 +19,8 @@ const S = require("./lib.js").OUT;
 
   // 1. it sits in the Go widget's left column, under the verdict
   assert.ok(await page.isVisible("#tg-drill"));
-  const place = await page.evaluate(() => { const d = document.getElementById("tg-drill"); return { inVerdict: !!d.closest(".tg-verdict"), after: d.previousElementSibling && d.previousElementSibling.className }; });
-  assert.ok(place.inVerdict && /tg-verdict-head/.test(place.after));
+  const place = await page.evaluate(() => { const d = document.getElementById("tg-drill"); const v = document.querySelector(".tg-verdict").getBoundingClientRect(), r = d.parentElement.getBoundingClientRect(); return { under: Math.abs(r.top - v.bottom) <= 1, sameColumn: Math.abs(r.left - v.left) <= 1 && Math.abs(r.width - v.width) <= 1, sameColour: getComputedStyle(d.parentElement).backgroundColor === getComputedStyle(document.querySelector(".tg-verdict")).backgroundColor }; });
+  assert.deepEqual(place, { under: true, sameColumn: true, sameColour: true });
   assert.match(await text("#tg-drill .tg-drill-kicker"), /^Today's drill · [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} · /);
   assert.ok((await title()).length > 8);
   assert.match(await text("#tg-drill .tg-drill-why"), /^(From today's rotation|Because|You asked)/);

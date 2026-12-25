@@ -405,6 +405,13 @@ function renderAiSettings() {
       if (oaClear) oaClear.style.display = 'none';
     }
   }
+  // On the closed panel: is there anything to set up?
+  var state = document.getElementById('ai-settings-state');
+  if (state) {
+    var claude = hasAnthropicAccess(), openai = !!getStoredOpenAIKey() || hasOpenAIProxyAccess();
+    state.textContent = claude && openai ? ' · ready' : claude ? ' · OpenAI key needed for voice & calendar research'
+      : openai ? ' · Anthropic key needed for hands, debriefs & research' : ' · no keys set';
+  }
   var modelSel = document.getElementById('ai-transcribe-model');
   if (modelSel) modelSel.value = getTranscribeModel();
 }

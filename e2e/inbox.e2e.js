@@ -57,8 +57,8 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   assert.equal(list.filter((r) => r.title.includes("Other room")).length, 0, "villains at rooms you don't play are left alone");
   const groups = await page.$$eval("#inbox-list .inbox-group-title", (g) => g.map((x) => x.textContent.replace(/\s+/g, " ").trim()));
   assert.deepEqual(groups, ["📝 Sessions to debrief 2", "🃏 Hands to review 2", "💡 Lessons due 1", "👤 Villain notes to refresh 1", "🎯 Saved drills 1"]);
-  assert.match(list[1].detail, /^No debrief yet · played 2 days ago$/);
-  assert.equal(list[2].title.replace(/^\S+\s/, ""), "KK vs the nit");    // older hand first
+  assert.match(list[0].detail, /^No debrief yet · played 2 days ago$/, "the latest session is first");
+  assert.deepEqual(list.slice(2, 4).map((r) => r.title.replace(/^\S+\s/, "")), ["Big pot", "KK vs the nit"], "the latest hand is first");
   assert.match(list.find((r) => r.title.includes("Big pot")).detail, /^Needs details · yesterday$/);
   assert.match(list.find((r) => r.key.startsWith("opponent")).detail, /^Notes last touched 100 days ago · Okada Manila$/);
   assert.match(list.find((r) => r.key.startsWith("drill")).title, /Push\/fold spot check/);
@@ -71,23 +71,24 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   assert.equal(await page.locator("#inbox-home-wrap .inbox-row").count(), 3, "the card shows the top three");
   assert.match(await page.textContent("#inbox-home-wrap .inbox-card-top"), /Review Inbox\s*7/);
   assert.match(await page.textContent("#inbox-home-wrap .inbox-card-top button"), /OPEN INBOX · 4 more/);
-  assert.match(await page.textContent("#inbox-home-wrap .inbox-row"), /Old session/, "the oldest overdue debrief is first");
+  const homeTitles = await page.$$eval("#inbox-home-wrap .inbox-title", (els) => els.map((e) => e.textContent.trim().replace(/^\S+\s/, "")));
+  assert.deepEqual(homeTitles, ["Sunday Main", "Big pot", "KK vs the nit"], "what was just played leads, ahead of the 40-day-old session");
   await page.click("#inbox-home-wrap .inbox-card-top button");
   assert.equal(await page.evaluate(() => document.getElementById("page-inbox").classList.contains("active")), true);
   ok("badges show 7; Home shows the top 3 with 'OPEN INBOX · 4 more', which opens the page");
 
   // 3. Review opens the right thing for each kind
   const review = async (keyPrefix, nth) => page.locator('#inbox-list .inbox-row[data-key^="' + keyPrefix + '"]').nth(nth || 0).getByRole("button", { name: /^(REVIEW|FINISH|OPEN)/ }).click();
-  await review("session", 1);
+  await review("session", 0);
   await page.waitForSelector("#modal-session-detail.open");
   assert.match(await page.textContent("#sd-title"), /Sunday Main/);
   await closeModals();
-  await review("hand", 1);      // the marker: finish it
+  await review("hand", 0);      // the marker: finish it
   await page.waitForSelector("#modal-hand.open");
   assert.equal(await page.inputValue("#h-title"), "Big pot");
   assert.match(await page.textContent("#h-marker-note"), /Add what happened/);
   await closeModals();
-  await review("hand", 0);      // review later: the replay
+  await review("hand", 1);      // review later: the replay
   await page.waitForSelector("#modal-hand-replay.open");
   assert.match(await page.textContent("#hr-title"), /KK vs the nit/);
   await closeModals();
@@ -106,7 +107,7 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   // 4. Mark resolved: the flag is written and saved, the item leaves, the badge drops, UNDO puts it back
   await openInbox();
   const resolve = (keyPrefix, nth) => page.locator('#inbox-list .inbox-row[data-key^="' + keyPrefix + '"]').nth(nth || 0).getByRole("button", { name: "MARK RESOLVED" }).click();
-  await resolve("session", 1);
+  await resolve("session", 0);
   assert.ok(await page.evaluate(() => typeof sessions[0].debriefedAt === "number"), "debriefedAt is set");
   assert.equal((await rows()).length, 6);
   assert.deepEqual(await badge(), ["6", "6"]);
@@ -119,7 +120,7 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   assert.equal((await rows()).length, 7);
   ok("resolve a session: flag saved to the cloud, item and badge drop; UNDO brings it back exactly");
 
-  await resolve("hand", 0);                      // KK vs the nit (review later)
+  await resolve("hand", 1);                      // KK vs the nit (review later)
   assert.ok(await page.evaluate(() => hands.find((h) => h.title === "KK vs the nit").resolvedAt > 0));
   const afterHand = await rows();
   assert.equal(afterHand.filter((r) => r.key.startsWith("hand:")).length, 1, "the review-later hand is gone (the marker remains)");

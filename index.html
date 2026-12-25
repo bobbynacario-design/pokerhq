@@ -13,8 +13,8 @@
 <title>PokerHQ — Tournament Intelligence</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261225a"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261225a">
+<script type="module" src="./js/app.js?v=20261225b"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261225b">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -173,94 +173,6 @@
   <div id="today-glance-wrap"></div>
   <div id="inbox-home-wrap"></div>
 
-  <details class="disclosure" id="home-settings">
-    <summary>Workspace, privacy &amp; sync</summary>
-  <div class="disclosure-body">
-  <div class="status-grid">
-    <div class="status-card">
-      <div class="status-label">Next Move</div>
-      <div class="status-value" id="home-command-title">Start with demo mode or your first event.</div>
-      <div class="status-sub" id="home-command-sub">Load sample data to inspect the full workflow, or open your calendar and start from the next scheduled tournament.</div>
-      <div class="surface-actions" style="margin-top:.9rem">
-        <button class="sec-action primary" onclick="loadDemoMode()">LOAD DEMO DATA ↗</button>
-        <button class="sec-action" onclick="switchGroup('plan','calendar')">OPEN CALENDAR</button>
-        <button class="sec-action" onclick="startSessionFromHome()">MANUAL SESSION</button>
-      </div>
-    </div>
-    <div class="status-card">
-      <div class="status-label">System State</div>
-      <div class="status-value">Ready for real sessions or demo proof.</div>
-      <div class="status-sub">Track sync state, current mode, and whether a live session is already active before you move deeper into the app.</div>
-      <div class="status-chip-row" style="margin-top:.85rem">
-        <div class="status-chip">
-          <div class="status-chip-title">Sync</div>
-          <div class="status-chip-value" id="home-sync-chip">Loading...</div>
-        </div>
-        <div class="status-chip">
-          <div class="status-chip-title">Mode</div>
-          <div class="status-chip-value" id="home-demo-chip">Real data</div>
-        </div>
-        <div class="status-chip">
-          <div class="status-chip-title">Active Play</div>
-          <div class="status-chip-value" id="home-active-chip">Not running</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="dashboard-reliability-wrap"></div>
-
-  <div class="form-card privacy-card" id="privacy-card">
-    <div class="privacy-card-top">
-      <div>
-        <div class="privacy-card-title">Privacy Mode</div>
-        <div class="privacy-card-sub">Hides your bankroll, wallet, buy-ins, prizes, P&amp;L and staking amounts on this device. Use it when someone can see your screen. <span id="privacy-status"></span></div>
-      </div>
-      <label class="privacy-switch"><input type="checkbox" id="privacy-switch" onchange="PokerHQPrivacy.setManual(this.checked)" aria-label="Hide amounts"><span>HIDE AMOUNTS</span></label>
-    </div>
-    <label class="privacy-auto"><input type="checkbox" id="privacy-auto" onchange="PokerHQPrivacy.setAuto(this.checked)"> Also hide amounts automatically while a session is running</label>
-  </div>
-
-  <div class="demo-banner" id="demo-banner">
-    <div class="demo-banner-left">
-      <div class="demo-banner-icon">👁</div>
-      <div>
-        <div class="demo-banner-title">Proof Fast</div>
-        <div class="demo-banner-sub">Load realistic Philippine MTT sample data and walk the complete PokerHQ loop before entering your own sessions.</div>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
-      <button class="btn-demo-load" onclick="loadDemoMode()">LOAD DEMO DATA ↗</button>
-      <button class="sec-action" onclick="copyDemoLink()">COPY DEMO LINK</button>
-      <button onclick="dismissDemoBanner()" title="Dismiss" style="background:transparent;border:none;color:var(--wa-30);font-size:18px;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0">✕</button>
-    </div>
-  </div>
-
-  <div class="flow-grid">
-    <div class="flow-card" onclick="switchGroup('plan','calendar')">
-      <div class="flow-step">Plan</div>
-      <div class="flow-title">Build the slate</div>
-      <div class="flow-copy">Use the BRM-tagged calendar and satellites to decide what deserves your bankroll and time.</div>
-    </div>
-    <div class="flow-card" onclick="switchGroup('play','sessions')">
-      <div class="flow-step">Play</div>
-      <div class="flow-title">Run the session</div>
-      <div class="flow-copy">Start from Calendar List when an event is live, keep the timer running, and capture hands while context is fresh.</div>
-    </div>
-    <div class="flow-card" onclick="switchGroup('review','sessions')">
-      <div class="flow-step">Review</div>
-      <div class="flow-title">See what happened</div>
-      <div class="flow-copy">Open session detail, linked hands, and heatmaps to connect decisions, result, and mental state.</div>
-    </div>
-    <div class="flow-card" onclick="switchGroup('improve','strategy')">
-      <div class="flow-step">Improve</div>
-      <div class="flow-title">Lock the lesson</div>
-      <div class="flow-copy">Turn debriefs, opponent notes, and weekly briefings into the next clear adjustment.</div>
-    </div>
-  </div>
-
-  </div></details>
-
   <div class="bankroll-hero">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
       <div>
@@ -392,6 +304,94 @@
       <tbody id="dash-session-tbody"></tbody>
     </table>
   </div>
+
+  <details class="disclosure" id="home-settings">
+    <summary>Workspace, privacy &amp; sync</summary>
+  <div class="disclosure-body">
+  <div class="status-grid">
+    <div class="status-card">
+      <div class="status-label">Next Move</div>
+      <div class="status-value" id="home-command-title">Start with demo mode or your first event.</div>
+      <div class="status-sub" id="home-command-sub">Load sample data to inspect the full workflow, or open your calendar and start from the next scheduled tournament.</div>
+      <div class="surface-actions" style="margin-top:.9rem">
+        <button class="sec-action primary" onclick="loadDemoMode()">LOAD DEMO DATA ↗</button>
+        <button class="sec-action" onclick="switchGroup('plan','calendar')">OPEN CALENDAR</button>
+        <button class="sec-action" onclick="startSessionFromHome()">MANUAL SESSION</button>
+      </div>
+    </div>
+    <div class="status-card">
+      <div class="status-label">System State</div>
+      <div class="status-value">Ready for real sessions or demo proof.</div>
+      <div class="status-sub">Track sync state, current mode, and whether a live session is already active before you move deeper into the app.</div>
+      <div class="status-chip-row" style="margin-top:.85rem">
+        <div class="status-chip">
+          <div class="status-chip-title">Sync</div>
+          <div class="status-chip-value" id="home-sync-chip">Loading...</div>
+        </div>
+        <div class="status-chip">
+          <div class="status-chip-title">Mode</div>
+          <div class="status-chip-value" id="home-demo-chip">Real data</div>
+        </div>
+        <div class="status-chip">
+          <div class="status-chip-title">Active Play</div>
+          <div class="status-chip-value" id="home-active-chip">Not running</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboard-reliability-wrap"></div>
+
+  <div class="form-card privacy-card" id="privacy-card">
+    <div class="privacy-card-top">
+      <div>
+        <div class="privacy-card-title">Privacy Mode</div>
+        <div class="privacy-card-sub">Hides your bankroll, wallet, buy-ins, prizes, P&amp;L and staking amounts on this device. Use it when someone can see your screen. <span id="privacy-status"></span></div>
+      </div>
+      <label class="privacy-switch"><input type="checkbox" id="privacy-switch" onchange="PokerHQPrivacy.setManual(this.checked)" aria-label="Hide amounts"><span>HIDE AMOUNTS</span></label>
+    </div>
+    <label class="privacy-auto"><input type="checkbox" id="privacy-auto" onchange="PokerHQPrivacy.setAuto(this.checked)"> Also hide amounts automatically while a session is running</label>
+  </div>
+
+  <div class="demo-banner" id="demo-banner">
+    <div class="demo-banner-left">
+      <div class="demo-banner-icon">👁</div>
+      <div>
+        <div class="demo-banner-title">Proof Fast</div>
+        <div class="demo-banner-sub">Load realistic Philippine MTT sample data and walk the complete PokerHQ loop before entering your own sessions.</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+      <button class="btn-demo-load" onclick="loadDemoMode()">LOAD DEMO DATA ↗</button>
+      <button class="sec-action" onclick="copyDemoLink()">COPY DEMO LINK</button>
+      <button onclick="dismissDemoBanner()" title="Dismiss" style="background:transparent;border:none;color:var(--wa-30);font-size:18px;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0">✕</button>
+    </div>
+  </div>
+
+  <div class="flow-grid">
+    <div class="flow-card" onclick="switchGroup('plan','calendar')">
+      <div class="flow-step">Plan</div>
+      <div class="flow-title">Build the slate</div>
+      <div class="flow-copy">Use the BRM-tagged calendar and satellites to decide what deserves your bankroll and time.</div>
+    </div>
+    <div class="flow-card" onclick="switchGroup('play','sessions')">
+      <div class="flow-step">Play</div>
+      <div class="flow-title">Run the session</div>
+      <div class="flow-copy">Start from Calendar List when an event is live, keep the timer running, and capture hands while context is fresh.</div>
+    </div>
+    <div class="flow-card" onclick="switchGroup('review','sessions')">
+      <div class="flow-step">Review</div>
+      <div class="flow-title">See what happened</div>
+      <div class="flow-copy">Open session detail, linked hands, and heatmaps to connect decisions, result, and mental state.</div>
+    </div>
+    <div class="flow-card" onclick="switchGroup('improve','strategy')">
+      <div class="flow-step">Improve</div>
+      <div class="flow-title">Lock the lesson</div>
+      <div class="flow-copy">Turn debriefs, opponent notes, and weekly briefings into the next clear adjustment.</div>
+    </div>
+  </div>
+
+  </div></details>
 </div>
 <div class="page" id="page-sessions">
   <div class="surface-hero">
@@ -779,11 +779,9 @@
   <div class="sec-hdr">
     <div class="sec-title"><span>♣</span>Tournament Calendar</div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-      <button class="sec-action" onclick="dedupeTourneys()" title="Preview and remove duplicate events in one batch">REMOVE DUPLICATES</button>
-      <button class="sec-action" onclick="exportCalendarICS()" title="Download target events as a calendar file">⤓ EXPORT .ICS</button>
+      <button class="sec-action primary" onclick="openNewTourneyModal()">+ ADD TOURNAMENT</button>
       <button class="sec-action" id="cal-poster-btn" onclick="openPosterImport()" title="Take or choose a photo of a tournament poster and add its events after you check them">📷 IMPORT POSTER</button>
       <button class="sec-action" id="cal-update-btn" onclick="runCalendarUpdate()" title="Web-search upcoming PH &amp; APAC tournaments and add them — satellites tagged automatically. Uses your OpenAI key; run every 2–3 weeks.">✨ UPDATE EVENTS</button>
-      <button class="sec-action primary" onclick="openNewTourneyModal()">+ ADD TOURNAMENT</button>
     </div>
   </div>
 
@@ -794,9 +792,13 @@
     <ul id="cal-update-skips"></ul>
   </details>
 
-  <div class="form-card" id="slate-optimizer-card" style="margin-bottom:1.25rem">
-    <div class="sec-hdr" style="margin-bottom:.8rem"><div class="sec-title"><span>🧭</span>Slate Optimizer</div><button class="sec-action primary" onclick="renderSlateOptimizer()">BUILD SLATE</button></div>
-    <p class="slate-intro">Choose where and when to play, set your budget, then build a shortlist.</p>
+  <!-- "Playing These" shortlist — rendered by renderPlannedEvents(); hidden until you pin events -->
+  <div id="planned-events-wrap"></div>
+
+  <details class="disclosure" id="slate-optimizer-card">
+    <summary>🧭 Slate Optimizer — plan by budget</summary>
+    <div class="disclosure-body">
+    <div class="slate-top"><p class="slate-intro">Choose where and when to play, set your budget, then build a shortlist.</p><button class="sec-action primary" onclick="renderSlateOptimizer()">BUILD SLATE</button></div>
     <div class="slate-filters">
       <div class="form-group"><label class="form-label" for="slate-location">Location</label><select class="form-input" id="slate-location" onchange="this.dataset.userChoice='true';invalidateSlateDraft()"><option value="">Choose a location</option></select></div>
       <div class="form-group"><label class="form-label" for="slate-budget">Total plan budget (₱)</label><input class="form-input" id="slate-budget" oninput="invalidateSlateDraft()" type="number" data-money min="1" placeholder="e.g. 30000"><button class="slate-inline-action" onclick="useBankrollForSlate()">USE CURRENT BANKROLL</button></div>
@@ -812,11 +814,53 @@
     <details id="slate-personalize"><summary>Personalize picks</summary><div id="slate-personalize-controls"></div></details>
     <p class="slate-footnote">Budget includes all pinned events within these dates, across every location. Allowances are estimates; they do not create expenses or change your bankroll.</p>
     <div id="slate-results"><p class="slate-empty">Your shortlist will appear here after you build it.</p></div>
+    </div>
+  </details>
+
+  <div class="cal-controls">
+    <div class="view-toggle">
+      <button class="view-btn active" id="vbtn-month" onclick="setView('month')">📅 MONTH</button>
+      <button class="view-btn" id="vbtn-list" onclick="setView('list')">☰ LIST</button>
+      <button class="view-btn vbtn-planned" id="vbtn-planned" aria-pressed="false" onclick="togglePlannedOnly()" title="Show only the events you've pinned (★)">★ PLANNED ONLY</button>
+    </div>
+    <div class="cal-venue" id="cal-venue-wrap" style="display:none">
+      <select id="cal-venue-filter" class="cal-venue-select" aria-label="Filter events by location" onchange="setCalVenueFilter(this.value)">
+        <option value="">All locations</option>
+      </select>
+      <span class="cal-venue-count" id="cal-venue-count" style="display:none"></span>
+    </div>
+    <div class="cal-legend">
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(46,204,113,.4)"></div>TARGET</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(212,175,55,.35)"></div>STRETCH</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(255,255,255,.12)"></div>SKIP</div>
+    </div>
   </div>
 
-  <!-- "Playing These" shortlist — rendered by renderPlannedEvents(); hidden until you pin events -->
-  <div id="planned-events-wrap"></div>
-  <div class="form-card cleanup-card"><div class="sec-hdr"><div><div class="sec-title">Calendar cleanup</div><p class="slate-intro">Remove extra copies in one batch, or review individual pairs.</p></div><button class="sec-action" onclick="openCalendarCleanup()">REVIEW DUPLICATES</button></div></div>
+  <!-- Month calendar -->
+  <div id="cal-month-view">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
+      <div class="cal-month-title" id="cal-month-title">—</div>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="cal-grid-wrap">
+      <div class="cal-dow-row">
+        <div class="cal-dow">SUN</div><div class="cal-dow">MON</div><div class="cal-dow">TUE</div>
+        <div class="cal-dow">WED</div><div class="cal-dow">THU</div><div class="cal-dow">FRI</div>
+        <div class="cal-dow">SAT</div>
+      </div>
+      <div class="cal-days" id="cal-days-grid"></div>
+    </div>
+  </div>
+
+  <!-- List view -->
+  <div id="cal-list-view" style="display:none">
+    <div class="tip" style="margin-bottom:1.25rem">Tournaments are auto-tagged based on your BRM rule. GREEN = target stake, GOLD = stretch, GREY = skip.</div>
+    <div id="calendar-list"></div>
+  </div>
+
+  <!-- Upkeep and alerts: used now and then, so they come after the calendar -->
+  <div class="form-card cleanup-card"><div class="sec-hdr"><div><div class="sec-title">Calendar cleanup &amp; export</div><p class="slate-intro">Remove extra copies in one batch or review them pair by pair. The .ics file adds your target events to another calendar app.</p></div><div class="surface-actions"><button class="sec-action" onclick="dedupeTourneys()" title="Preview and remove duplicate events in one batch">REMOVE DUPLICATES</button><button class="sec-action" onclick="openCalendarCleanup()">REVIEW DUPLICATES</button><button class="sec-action" onclick="exportCalendarICS()" title="Download target events as a calendar file">⤓ EXPORT .ICS</button></div></div></div>
 
   <details class="disclosure" id="reminder-settings-card">
     <summary>🔔 Email reminders</summary>
@@ -866,48 +910,6 @@
     <div class="tip" id="push-help" style="margin-top:.9rem">Alerts need an event's start time and the ★ "planning to play" star on the calendar. These switches apply to every device you've enabled. <strong>iPhone:</strong> add PokerHQ to your Home Screen first (Share → Add to Home Screen), open it from there, then tap Enable.</div>
     </div>
   </details>
-
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem">
-    <div class="view-toggle">
-      <button class="view-btn active" id="vbtn-month" onclick="setView('month')">📅 MONTH</button>
-      <button class="view-btn" id="vbtn-list" onclick="setView('list')">☰ LIST</button>
-      <button class="view-btn vbtn-planned" id="vbtn-planned" aria-pressed="false" onclick="togglePlannedOnly()" title="Show only the events you've pinned (★)">★ PLANNED ONLY</button>
-    </div>
-    <div class="cal-venue" id="cal-venue-wrap" style="display:none">
-      <select id="cal-venue-filter" class="cal-venue-select" aria-label="Filter events by location" onchange="setCalVenueFilter(this.value)">
-        <option value="">All locations</option>
-      </select>
-      <span class="cal-venue-count" id="cal-venue-count" style="display:none"></span>
-    </div>
-    <div class="cal-legend">
-      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(46,204,113,.4)"></div>TARGET</div>
-      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(212,175,55,.35)"></div>STRETCH</div>
-      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(255,255,255,.12)"></div>SKIP</div>
-    </div>
-  </div>
-
-  <!-- Month calendar -->
-  <div id="cal-month-view">
-    <div class="cal-nav">
-      <button class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
-      <div class="cal-month-title" id="cal-month-title">—</div>
-      <button class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
-    </div>
-    <div class="cal-grid-wrap">
-      <div class="cal-dow-row">
-        <div class="cal-dow">SUN</div><div class="cal-dow">MON</div><div class="cal-dow">TUE</div>
-        <div class="cal-dow">WED</div><div class="cal-dow">THU</div><div class="cal-dow">FRI</div>
-        <div class="cal-dow">SAT</div>
-      </div>
-      <div class="cal-days" id="cal-days-grid"></div>
-    </div>
-  </div>
-
-  <!-- List view -->
-  <div id="cal-list-view" style="display:none">
-    <div class="tip" style="margin-bottom:1.25rem">Tournaments are auto-tagged based on your BRM rule. GREEN = target stake, GOLD = stretch, GREY = skip.</div>
-    <div id="calendar-list"></div>
-  </div>
 </div>
 
 <!-- ════════════════════ STRATEGY ════════════════════ -->
@@ -919,12 +921,55 @@
   <div id="strategy-nudge-wrap"></div>
   <div id="practice-drills-wrap"></div>
 
-    <!-- AI Assistant settings -->
-  <div class="form-card" id="ai-settings-card">
-    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.85rem">
-      <span style="font-size:15px">🤖</span>
-      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase">AI Assistant</div>
+  <!-- Manual Strategy Form -->
+  <div class="form-card">
+    <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase;margin-bottom:1rem">Add Study Note</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Week / Date</label>
+        <input class="form-input" type="text" id="strat-week" placeholder="e.g. Week of March 28">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Topic</label>
+        <input class="form-input" type="text" id="strat-topic" placeholder="e.g. Bubble Play, 3-bet sizing">
+      </div>
     </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label class="form-label">Note</label>
+      <textarea class="form-input" id="strat-note" rows="3" placeholder="Your strategy note, GTO concept, or solver insight..."></textarea>
+    </div>
+    <button class="sec-action primary" onclick="addManualStrategy()">SAVE NOTE ↗</button>
+  </div>
+
+  <!-- AI Poker Research -->
+  <div class="form-card" id="ai-research-card">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem">
+      <span style="font-size:15px">🔎</span>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase">AI Poker Research</div>
+    </div>
+    <div class="ai-research-intro">Claude searches the web for the latest poker news, results, and notable upcoming events — then files them into your news feed and strategy notes. Uses your saved Anthropic key (web search adds a small per-search cost).</div>
+    <div class="form-group" style="margin-bottom:.6rem">
+      <label class="form-label">Focus</label>
+      <select class="form-input" id="ai-research-focus" onchange="onResearchFocusChange()">
+        <option value="apac">Philippines &amp; APAC circuit (+ major global)</option>
+        <option value="global">Global tournament scene</option>
+        <option value="strategy">Strategy &amp; training trends</option>
+        <option value="custom">Custom topic…</option>
+      </select>
+    </div>
+    <div class="form-group" id="ai-research-custom-row" style="display:none;margin-bottom:.6rem">
+      <label class="form-label">Custom topic</label>
+      <input class="form-input" type="text" id="ai-research-custom" placeholder="e.g. WSOP Paradise schedule, GGPoker updates, ICM tools">
+    </div>
+    <button class="sec-action primary" id="ai-research-btn" onclick="runPokerResearch()">🔎 RESEARCH LATEST UPDATES</button>
+    <div id="ai-research-status" style="display:none;font-family:var(--mono);font-size:11px;margin-top:.6rem"></div>
+    <div id="ai-research-results" style="display:none;margin-top:.9rem"></div>
+  </div>
+
+  <!-- AI Assistant settings: set once, so folded away. The summary shows whether AI is ready (renderAiSettings) -->
+  <details class="disclosure" id="ai-settings-card">
+    <summary>🤖 AI Assistant — keys &amp; settings<span id="ai-settings-state"></span></summary>
+    <div class="disclosure-body">
 
     <div class="ai-sub-label" style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem">Anthropic (Claude) — structuring &amp; debriefs</div>
     <div id="ai-key-status" style="font-family:var(--mono);font-size:12px;margin-bottom:.7rem">○ No key set — structuring &amp; debriefs disabled</div>
@@ -963,52 +1008,11 @@
     </div>
 
     <div class="tip" style="margin-top:1rem">Both keys are stored only on this device — never synced, never shared. The Anthropic key powers 🎙 hand structuring, ✨ debriefs, and Strategy research (console.anthropic.com). The OpenAI key powers 🎤 voice transcription and Plan → ✨ Update Events web research (platform.openai.com). Set a spending limit on each. <strong>No key needed on a device where you're signed in with the owner account:</strong> both AI providers then work through your own server functions (once deployed), and a key saved here takes priority.</div>
-  </div>
+    </div>
+  </details>
 
-  <!-- AI Poker Research -->
-  <div class="form-card" id="ai-research-card">
-    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem">
-      <span style="font-size:15px">🔎</span>
-      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase">AI Poker Research</div>
-    </div>
-    <div class="ai-research-intro">Claude searches the web for the latest poker news, results, and notable upcoming events — then files them into your news feed and strategy notes. Uses your saved Anthropic key (web search adds a small per-search cost).</div>
-    <div class="form-group" style="margin-bottom:.6rem">
-      <label class="form-label">Focus</label>
-      <select class="form-input" id="ai-research-focus" onchange="onResearchFocusChange()">
-        <option value="apac">Philippines &amp; APAC circuit (+ major global)</option>
-        <option value="global">Global tournament scene</option>
-        <option value="strategy">Strategy &amp; training trends</option>
-        <option value="custom">Custom topic…</option>
-      </select>
-    </div>
-    <div class="form-group" id="ai-research-custom-row" style="display:none;margin-bottom:.6rem">
-      <label class="form-label">Custom topic</label>
-      <input class="form-input" type="text" id="ai-research-custom" placeholder="e.g. WSOP Paradise schedule, GGPoker updates, ICM tools">
-    </div>
-    <button class="sec-action primary" id="ai-research-btn" onclick="runPokerResearch()">🔎 RESEARCH LATEST UPDATES</button>
-    <div id="ai-research-status" style="display:none;font-family:var(--mono);font-size:11px;margin-top:.6rem"></div>
-    <div id="ai-research-results" style="display:none;margin-top:.9rem"></div>
-  </div>
-
-  <!-- Manual Strategy Form -->
-  <div class="form-card">
-    <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase;margin-bottom:1rem">Add Study Note</div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label">Week / Date</label>
-        <input class="form-input" type="text" id="strat-week" placeholder="e.g. Week of March 28">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Topic</label>
-        <input class="form-input" type="text" id="strat-topic" placeholder="e.g. Bubble Play, 3-bet sizing">
-      </div>
-    </div>
-    <div class="form-group" style="margin-bottom:1rem">
-      <label class="form-label">Note</label>
-      <textarea class="form-input" id="strat-note" rows="3" placeholder="Your strategy note, GTO concept, or solver insight..."></textarea>
-    </div>
-    <button class="sec-action primary" onclick="addManualStrategy()">SAVE NOTE ↗</button>
-  </div>
+  <div class="sec-hdr" style="margin-top:1rem"><div class="sec-title"><span>♥</span>Strategy Notes</div></div>
+  <div id="strategy-list"></div>
 
   <div id="gemini-news-section" style="display:none;margin-bottom:1.5rem">
     <div class="sec-hdr"><div class="sec-title"><span>📰</span>Poker World News</div></div>
@@ -1018,8 +1022,6 @@
     <div class="sec-hdr"><div class="sec-title"><span>🔦</span>Weekly Spotlight</div></div>
     <div id="gemini-spotlight-card"></div>
   </div>
-  <div class="sec-hdr" style="margin-top:1rem"><div class="sec-title"><span>♥</span>Strategy Notes</div></div>
-  <div id="strategy-list"></div>
 </div>
 
 <!-- ════════════════════ HANDS ════════════════════ -->
@@ -1147,7 +1149,7 @@
     <span class="callout-icon">♠</span>
     <div class="callout-body">
       <strong>The nav groups</strong>
-      Across the top (and along the bottom on a phone) are <strong>HOME</strong>, <strong>PLAN</strong>, <strong>PLAY</strong>, <strong>TREASURY</strong>, <strong>REVIEW</strong>, <strong>IMPROVE</strong>, and <strong>❓ HELP</strong> (this guide). HOME is your dashboard; PLAN through IMPROVE each open a row of sub-tabs. This guide follows them in the order you'd use them for a real event.
+      Across the top (and along the bottom on a phone) are <strong>HOME</strong>, <strong>PLAN</strong>, <strong>PLAY</strong>, <strong>TREASURY</strong>, <strong>REVIEW</strong>, <strong>IMPROVE</strong>, and <strong>❓ HELP</strong> (this guide). HOME is your dashboard; PLAN through IMPROVE each open a row of sub-tabs. <strong>Back</strong> on your phone or browser returns to the section you came from, and closes an open pop-up first. This guide follows them in the order you'd use them for a real event.
     </div>
   </div>
 
@@ -1359,8 +1361,8 @@
   <h3>3.4 — Get reminders before events</h3>
   <p>PokerHQ has two ways to make sure an event doesn't slip past you — use either or both.</p>
   <ol class="action-list">
-    <li><span class="al-num">1</span><div><strong>In-app email reminders.</strong> On <strong>PLAN → 📅 Calendar</strong>, find the <strong>Email Reminders</strong> card, tick <strong>Email me before target events</strong>, and set how many days ahead. PokerHQ then emails your account address before each upcoming <span class="badge badge-green">TARGET</span> and <span class="badge badge-yellow">STRETCH</span> event — once each, even while the app is closed.</div></li>
-    <li><span class="al-num">2</span><div><strong>Calendar file (.ics).</strong> <strong>⤓ EXPORT .ICS</strong> downloads those same upcoming target and stretch events (SKIP events left out), each with a one-day-ahead reminder built in. Import it into Google or Apple Calendar once and your own calendar handles the rest.</div></li>
+    <li><span class="al-num">1</span><div><strong>In-app email reminders.</strong> On <strong>PLAN → 📅 Calendar</strong>, open <strong>Email reminders</strong> below the calendar, tick <strong>Email me before target events</strong>, and set how many days ahead. PokerHQ then emails your account address before each upcoming <span class="badge badge-green">TARGET</span> and <span class="badge badge-yellow">STRETCH</span> event — once each, even while the app is closed.</div></li>
+    <li><span class="al-num">2</span><div><strong>Calendar file (.ics).</strong> <strong>⤓ EXPORT .ICS</strong> (below the calendar) downloads those same upcoming target and stretch events (SKIP events left out), each with a one-day-ahead reminder built in. Import it into Google or Apple Calendar once and your own calendar handles the rest.</div></li>
   </ol>
 
   <!-- STAGE 4 -->
@@ -1505,7 +1507,7 @@
   <table>
     <thead><tr><th>Panel</th><th>What it tells you</th></tr></thead>
     <tbody>
-      <tr><td><strong>Go / No-Go read</strong></td><td>A live verdict for the day — GO / STRETCH / SKIP — based on the next event graded against your bankroll, with the day's full slate listed below</td></tr>
+      <tr><td><strong>Go / No-Go read</strong></td><td>A live verdict for the day — GO / STRETCH / SKIP — based on the next event graded against your bankroll. Beside or under it: your bankroll, this month's result, your buy-in limits and the day's full slate. On a phone the Daily Drill comes after these</td></tr>
       <tr><td><strong>Planning to play</strong></td><td>The soonest event you've <strong>pinned</strong> on the calendar (★), with its date, grade, time, and buy-in — your own committed pick, shown above the auto-surfaced slate</td></tr>
       <tr><td><strong>Bankroll &amp; BRM</strong></td><td>Current bankroll, recommended and stretch buy-ins, and shots available at your stake</td></tr>
       <tr><td><strong>Career stat cards</strong></td><td>Total P&amp;L, ROI, ITM rate, tournaments, average buy-in, biggest cash — and your <strong>hourly rate</strong></td></tr>
@@ -1525,7 +1527,7 @@
 
   <!-- AI FEATURES -->
   <h2 id="ai">AI features &amp; keys</h2>
-  <p>PokerHQ has six optional AI features. They're powered by your own API keys, managed in one place: <strong>IMPROVE → ♥ Strategy → 🤖 AI Assistant</strong>.</p>
+  <p>PokerHQ has six optional AI features. They're powered by your own API keys, managed in one place: <strong>IMPROVE → ♥ Strategy → 🤖 AI Assistant</strong> (tap it to open; it says <em>ready</em> when there is nothing to set up).</p>
   <table>
     <thead><tr><th>Feature</th><th>Where</th><th>Key used</th></tr></thead>
     <tbody>
@@ -1635,7 +1637,7 @@
 
   <details>
     <summary>Can PokerHQ email me before a tournament?</summary>
-    <div class="faq-body"><p>Yes. On <strong>PLAN → Calendar</strong>, open the <strong>Email Reminders</strong> card, tick <strong>Email me before target events</strong>, and choose how many days ahead. PokerHQ emails your account address before each upcoming TARGET and STRETCH event — once each, even when the app is closed. Prefer your own calendar? <strong>⤓ EXPORT .ICS</strong> imports the same events with reminders built in.</p></div>
+    <div class="faq-body"><p>Yes. On <strong>PLAN → Calendar</strong>, open <strong>Email reminders</strong> below the calendar, tick <strong>Email me before target events</strong>, and choose how many days ahead. PokerHQ emails your account address before each upcoming TARGET and STRETCH event — once each, even when the app is closed. Prefer your own calendar? <strong>⤓ EXPORT .ICS</strong> imports the same events with reminders built in.</p></div>
   </details>
 
   <details>
@@ -1673,7 +1675,7 @@
   <div class="sec-hdr">
     <div class="sec-title"><span>📥</span>Review Inbox</div>
   </div>
-  <div class="tip" style="margin-bottom:1.25rem">Everything waiting for a second look, in one place. <strong>Review</strong> opens it; <strong>Mark resolved</strong> clears it. (Undo is on the toast.)</div>
+  <div class="tip" style="margin-bottom:1.25rem">Everything waiting for a second look, with your latest sessions and hands first. <strong>Review</strong> opens it; <strong>Mark resolved</strong> clears it. (Undo is on the toast.)</div>
   <div id="inbox-list"></div>
 </div>
 
@@ -2134,54 +2136,54 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261225a"></script>
-<script src="./js/data/multi-day.js?v=20261225a"></script>
-<script src="./js/data/backup-format.js?v=20261225a"></script>
-<script src="./js/data/privacy.js?v=20261225a"></script>
-<script src="./js/data/markers.js?v=20261225a"></script>
-<script src="./js/data/inbox.js?v=20261225a"></script>
-<script src="./js/data/journey.js?v=20261225a"></script>
-<script src="./js/data/slate.js?v=20261225a"></script>
-<script src="./js/data/trueroi.js?v=20261225a"></script>
-<script src="./js/data/poster.js?v=20261225a"></script>
-<script src="./js/data/merge.js?v=20261225a"></script>
-<script src="./js/data/config-runtime.js?v=20261225a"></script>
-<script src="./js/data/ai-proxy.js?v=20261225a"></script>
-<script src="./js/features/active-session.js?v=20261225a"></script>
-<script src="./js/features/demo-mode.js?v=20261225a"></script>
-<script src="./js/data/pushfold.js?v=20261225a"></script>
-<script src="./js/data/stats.js?v=20261225a"></script>
-<script src="./js/data/drills.js?v=20261225a"></script>
-<script src="./js/data/planning.js?v=20261225a"></script>
-<script src="./js/data/live-clock.js?v=20261225a"></script>
-<script src="./js/data/player-planning.js?v=20261225a"></script>
-<script src="./js/features/reentry-guard.js?v=20261225a"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261225a"></script>
-<script src="./js/features/live-clock.js?v=20261225a"></script>
-<script src="./js/features/practice-drills.js?v=20261225a"></script>
-<script src="./js/features/demo-tour.js?v=20261225a"></script>
-<script src="./js/data/icm.js?v=20261225a"></script>
-<script src="./js/features/calculator.js?v=20261225a"></script>
-<script src="./js/features/staking.js?v=20261225a"></script>
-<script src="./js/features/package-report.js?v=20261225a"></script>
-<script src="./js/features/review.js?v=20261225a"></script>
-<script src="./js/features/calendar.js?v=20261225a"></script>
-<script src="./js/features/slate-optimizer.js?v=20261225a"></script>
-<script src="./js/features/study-loop.js?v=20261225a"></script>
-<script src="./js/features/strategy.js?v=20261225a"></script>
-<script src="./js/features/hands.js?v=20261225a"></script>
-<script src="./js/features/live-markers.js?v=20261225a"></script>
-<script src="./js/features/review-inbox.js?v=20261225a"></script>
-<script src="./js/features/trips.js?v=20261225a"></script>
-<script src="./js/features/poster-import.js?v=20261225a"></script>
-<script src="./js/features/treasury.js?v=20261225a"></script>
-<script src="./js/features/bankroll-chart.js?v=20261225a"></script>
-<script src="./js/features/library.js?v=20261225a"></script>
-<script src="./js/features/push.js?v=20261225a"></script>
-<script src="./js/features/onboarding.js?v=20261225a"></script>
-<script src="./js/features/daily-drill.js?v=20261225a"></script>
-<script src="./js/features/today-glance.js?v=20261225a"></script>
-<script src="./js/features/multi-day.js?v=20261225a"></script>
+<script src="./js/data/util.js?v=20261225b"></script>
+<script src="./js/data/multi-day.js?v=20261225b"></script>
+<script src="./js/data/backup-format.js?v=20261225b"></script>
+<script src="./js/data/privacy.js?v=20261225b"></script>
+<script src="./js/data/markers.js?v=20261225b"></script>
+<script src="./js/data/inbox.js?v=20261225b"></script>
+<script src="./js/data/journey.js?v=20261225b"></script>
+<script src="./js/data/slate.js?v=20261225b"></script>
+<script src="./js/data/trueroi.js?v=20261225b"></script>
+<script src="./js/data/poster.js?v=20261225b"></script>
+<script src="./js/data/merge.js?v=20261225b"></script>
+<script src="./js/data/config-runtime.js?v=20261225b"></script>
+<script src="./js/data/ai-proxy.js?v=20261225b"></script>
+<script src="./js/features/active-session.js?v=20261225b"></script>
+<script src="./js/features/demo-mode.js?v=20261225b"></script>
+<script src="./js/data/pushfold.js?v=20261225b"></script>
+<script src="./js/data/stats.js?v=20261225b"></script>
+<script src="./js/data/drills.js?v=20261225b"></script>
+<script src="./js/data/planning.js?v=20261225b"></script>
+<script src="./js/data/live-clock.js?v=20261225b"></script>
+<script src="./js/data/player-planning.js?v=20261225b"></script>
+<script src="./js/features/reentry-guard.js?v=20261225b"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261225b"></script>
+<script src="./js/features/live-clock.js?v=20261225b"></script>
+<script src="./js/features/practice-drills.js?v=20261225b"></script>
+<script src="./js/features/demo-tour.js?v=20261225b"></script>
+<script src="./js/data/icm.js?v=20261225b"></script>
+<script src="./js/features/calculator.js?v=20261225b"></script>
+<script src="./js/features/staking.js?v=20261225b"></script>
+<script src="./js/features/package-report.js?v=20261225b"></script>
+<script src="./js/features/review.js?v=20261225b"></script>
+<script src="./js/features/calendar.js?v=20261225b"></script>
+<script src="./js/features/slate-optimizer.js?v=20261225b"></script>
+<script src="./js/features/study-loop.js?v=20261225b"></script>
+<script src="./js/features/strategy.js?v=20261225b"></script>
+<script src="./js/features/hands.js?v=20261225b"></script>
+<script src="./js/features/live-markers.js?v=20261225b"></script>
+<script src="./js/features/review-inbox.js?v=20261225b"></script>
+<script src="./js/features/trips.js?v=20261225b"></script>
+<script src="./js/features/poster-import.js?v=20261225b"></script>
+<script src="./js/features/treasury.js?v=20261225b"></script>
+<script src="./js/features/bankroll-chart.js?v=20261225b"></script>
+<script src="./js/features/library.js?v=20261225b"></script>
+<script src="./js/features/push.js?v=20261225b"></script>
+<script src="./js/features/onboarding.js?v=20261225b"></script>
+<script src="./js/features/daily-drill.js?v=20261225b"></script>
+<script src="./js/features/today-glance.js?v=20261225b"></script>
+<script src="./js/features/multi-day.js?v=20261225b"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2379,6 +2381,7 @@ tickClock(); setInterval(tickClock,1000);
 
 // ── TAB SWITCHING — activates a page and syncs subtab highlights ──
 function switchTab(id) {
+  navVisit(id);
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var pg = document.getElementById('page-'+id);
   if (pg) pg.classList.add('active');
@@ -3035,6 +3038,7 @@ function openModal(id) {
   if (_modalStack.indexOf(id) === -1) {
     _modalOpeners[id] = document.activeElement;
     _modalStack.push(id);
+    navDialogOpened();
   }
   el.classList.add('open');
   // Focus the dialog itself (not the first field) so screen readers/keyboards
@@ -3096,8 +3100,64 @@ document.addEventListener('keydown', function(e) {
   else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
 });
 
+// ── BACK AND FORWARD ──
+// Every section you open is a step in the browser's history, so Back (or the phone's back gesture)
+// returns to the section before it, where you had scrolled to. An open dialog is a step too: Back
+// closes it, like Esc does. So is a jump to a heading in Help. Each entry holds the page, its nav
+// group, how many dialogs were open, the heading and its position. Closing a dialog by its own
+// buttons leaves its step behind with nothing to undo, so Back passes straight over it. A reload
+// starts on Home, in the same place in history.
+var _navGroup = 'home';
+var _nav = { page: 'dashboard', group: 'home', dialogs: 0, heading: '', pos: (history.state && history.state.pokerhq && history.state.pos) || 0 };
+var _navScroll = {};        // position -> how far down the page was scrolled when it was left
+var _navRestoring = false;  // true while Back/Forward redraws a section: that isn't a new step
+
+function navWrite(method) {
+  // Some browsers refuse a burst of history changes. Navigation itself must still work.
+  try { history[method]({ pokerhq: true, page: _nav.page, group: _nav.group, dialogs: _nav.dialogs, heading: _nav.heading, pos: _nav.pos }, ''); } catch (e) {}
+}
+function navStep(page, group, dialogs, heading) {
+  _navScroll[_nav.pos] = window.scrollY;
+  _nav = { page: page, group: group, dialogs: dialogs, heading: heading || '', pos: _nav.pos + 1 };
+  navWrite('pushState');
+}
+function navVisit(page) {
+  if (!_navRestoring && (page !== _nav.page || _navGroup !== _nav.group)) navStep(page, _navGroup, 0);
+}
+function navDialogOpened() {
+  if (_modalStack.length > _nav.dialogs) navStep(_nav.page, _nav.group, _modalStack.length, _nav.heading);
+}
+document.addEventListener('click', function(e) {
+  var link = e.target && e.target.closest ? e.target.closest('#page-help a[href^="#"]') : null;
+  var target = link && document.getElementById(link.getAttribute('href').slice(1));
+  if (!target || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  navStep(_nav.page, _nav.group, 0, target.id);
+  target.scrollIntoView();
+});
+window.addEventListener('popstate', function(e) {
+  var to = e.state;
+  if (!to || !to.pokerhq) return;
+  var from = _nav, closed = false;
+  _navScroll[from.pos] = window.scrollY;
+  _nav = { page: to.page, group: to.group, dialogs: to.dialogs, heading: to.heading, pos: to.pos };
+  while (_modalStack.length > to.dialogs) { dismissModal(_modalStack[_modalStack.length - 1]); closed = true; }
+  if (to.page !== from.page || to.group !== from.group) {
+    _navRestoring = true;
+    try { switchGroup(to.group, to.page); } finally { _navRestoring = false; }
+    window.scrollTo(0, _navScroll[to.pos] || 0);
+  } else if (to.heading !== from.heading) {
+    window.scrollTo(0, _navScroll[to.pos] || 0);
+  } else if (!closed && to.pos !== from.pos) {
+    history.go(to.pos < from.pos ? -1 : 1);   // nothing to undo here: keep going the same way
+  }
+});
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+navWrite('replaceState');
+
 // ── GROUP SWITCHING — top-level nav; HOME is standalone, others expand sub-tab row ──
 function switchGroup(group, page) {
+  _navGroup = group;
   // Compatibility for existing history links and external integrations.
   if (group === 'review' && page === 'sessions') page = 'history';
   // Desktop group tab highlights

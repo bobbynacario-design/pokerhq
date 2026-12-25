@@ -208,7 +208,9 @@ function buildResearchPrompt() {
 
 async function runPokerResearch() {
   if (!hasAnthropicAccess()) {
-    setResearchStatus('Add your Anthropic API key in the AI Assistant panel above first.', 'error');
+    var aiPanel = document.getElementById('ai-settings-card');
+    if (aiPanel) aiPanel.open = true;
+    setResearchStatus('Add your Anthropic API key in the AI Assistant panel below first.', 'error');
     return;
   }
   var btn = document.getElementById('ai-research-btn');

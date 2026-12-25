@@ -85,7 +85,7 @@ const LEAKS = () => {
     await settle();
     (await leaks()).forEach((l) => problems.push(label + " → " + l));
   }
-  await page.evaluate(() => { switchGroup('plan','calendar');renderSlateLocationFilter();document.getElementById('slate-location').value='okada';document.getElementById('slate-budget').value=18500;document.getElementById('slate-travel').value=500;document.getElementById('slate-hotel').value=1000;renderSlateOptimizer(); });
+  await page.evaluate(() => { switchGroup('plan','calendar');document.getElementById('slate-optimizer-card').open=true;renderSlateLocationFilter();document.getElementById('slate-location').value='okada';document.getElementById('slate-budget').value=18500;document.getElementById('slate-travel').value=500;document.getElementById('slate-hotel').value=1000;renderSlateOptimizer(); });
   await settle();(await leaks()).forEach(l=>problems.push('whole-plan budget → '+l));
   await page.evaluate(() => { document.getElementById('slate-personalize').open=true;document.querySelectorAll('.slate-why').forEach(function(el){el.open=true;}); });
   await settle();(await leaks()).forEach(l=>problems.push('personal pick explanations → '+l));

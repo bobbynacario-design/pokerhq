@@ -206,7 +206,7 @@ function loadDemoMode(skipConfirmation) {
 function clearDemoMode() {
   closeDemoTour();
   document.getElementById('demo-tour-btn').classList.remove('visible');
-  var cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('demo');history.replaceState(null,'',cleanUrl.href);
+  var cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('demo');history.replaceState(history.state,'',cleanUrl.href);
   hideUndoToast();
   if(typeof invalidateSlateDraft==='function')invalidateSlateDraft();
   resetDemoTimer();
