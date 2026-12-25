@@ -563,7 +563,10 @@ body.privacy-on [data-money]:not(:focus)::placeholder{color:transparent!importan
 
 
 /* -- MONTHLY CALENDAR VIEW -- */
+.cal-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem}
+.cal-controls>.view-toggle,.cal-controls>.cal-venue,.cal-controls>.cal-legend{margin-bottom:0}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+@media(max-width:600px){.cal-nav{margin-bottom:.75rem}}
 .cal-month-title{font-family:var(--serif);font-size:22px;letter-spacing:.06em;color:var(--ink)}
 body.light .cal-month-title{color:#1A1A1A}
 .cal-nav-btn{background:transparent;border:1px solid var(--rim2);border-radius:7px;color:var(--wa-50);font-size:16px;padding:.35rem .8rem;cursor:pointer;transition:all .15s}
@@ -1326,11 +1329,11 @@ body.light .research-quote{ color:rgba(0,0,0,.70); }
 body.light .theme-toggle{ color:#1A1A1A; }
 
 /* ── TODAY GLANCE — the Go/No-Go card at the top of HOME ── */
-.tg-card{ display:grid; grid-template-columns:minmax(180px,1fr) 2fr; gap:0; border:1px solid var(--rim2); border-radius:14px; overflow:hidden; background:var(--bg2); margin-bottom:1.25rem; }
-@media (max-width:720px){ .tg-card{ grid-template-columns:1fr; } }
-.tg-verdict{ padding:1.2rem 1.4rem; display:flex; flex-direction:column; justify-content:flex-start; gap:1.1rem; border-right:1px solid var(--rim); min-width:0; }
+.tg-card{ display:grid; grid-template-columns:minmax(180px,1fr) 2fr; grid-template-rows:auto 1fr; gap:0; border:1px solid var(--rim2); border-radius:14px; overflow:hidden; background:var(--bg2); margin-bottom:1.25rem; }
+@media (max-width:720px){ .tg-card{ grid-template-columns:minmax(0,1fr); grid-template-rows:none; } }
+.tg-verdict{ padding:1.2rem 1.4rem 1.1rem; display:flex; flex-direction:column; justify-content:flex-start; gap:1.1rem; border-right:1px solid var(--rim); min-width:0; }
 .tg-verdict-head{ display:flex; flex-direction:column; gap:.35rem; }
-@media (max-width:720px){ .tg-verdict{ border-right:none; border-bottom:1px solid var(--rim); } }
+@media (max-width:720px){ .tg-verdict{ border-right:none; border-bottom:1px solid var(--rim); padding-block:1rem .9rem; } }
 .tg-verdict-label{ font-family:var(--mono); font-size:30px; font-weight:600; letter-spacing:.04em; line-height:1; }
 .tg-verdict-sub{ font-size:12px; line-height:1.4; color:var(--wa-60); }
 body.light .tg-verdict-sub{ color:rgba(0,0,0,.70); }
@@ -1341,13 +1344,16 @@ body.light .tg-verdict-sub{ color:rgba(0,0,0,.70); }
 .tg-idle .tg-verdict-label{ color:var(--wa-40); font-size:22px; }
 body.light .tg-idle .tg-verdict-label{ color:rgba(0,0,0,.66); }
 .tg-body{ padding:1.1rem 1.4rem; display:flex; flex-direction:column; gap:.9rem; min-width:0; }
-.tg-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; }
-@media (max-width:480px){ .tg-stats{ grid-template-columns:repeat(2,1fr); } }
+.tg-stats{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.6rem; }
+/* narrow: bankroll and this month on the first row, the three buy-in limits under them */
+@media (max-width:900px){ .tg-stats{ grid-template-columns:repeat(6,minmax(0,1fr)); gap:.75rem .6rem; } .tg-stat{ grid-column:span 2; } .tg-stat:nth-child(-n+2){ grid-column:span 3; } .tg-stat:nth-child(-n+2) .tg-stat-val{ font-size:20px; } }
 .tg-stat{ display:flex; flex-direction:column; gap:.15rem; }
 .tg-stat-label{ font-family:var(--mono); font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--wa-35); }
 body.light .tg-stat-label{ color:rgba(0,0,0,.66); }
 .tg-stat-val{ font-family:var(--mono); font-size:15px; font-weight:500; color:var(--ink); }
 body.light .tg-stat-val{ color:#1A1A1A; }
+.tg-stat-val.tg-up, body.light .tg-stat-val.tg-up{ color:var(--mint); }
+.tg-stat-val.tg-down, body.light .tg-stat-val.tg-down{ color:var(--rose); }
 .tg-planned{ margin-top:.9rem; padding:.7rem .85rem; border:1px solid rgba(212,175,55,.3); border-radius:10px; background:var(--gold-dim); cursor:pointer; transition:border-color .15s; }
 .tg-planned:hover{ border-color:rgba(212,175,55,.55); }
 .tg-planned-label{ font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:.45rem; }
@@ -1379,6 +1385,16 @@ body.light .tg-event-more{ color:rgba(0,0,0,.66); }
 /* ── DAILY DRILL — the poker quest in the Go widget's left column ── */
 .tg-drill{ margin-top:auto; background:var(--bg2); border:1px solid var(--rim2); border-radius:12px; padding:.95rem 1.05rem; display:flex; flex-direction:column; gap:.6rem; min-width:0; }
 .tg-drill:empty{ display:none; }
+/* wide: the drill continues the verdict's coloured column; the numbers fill the other one */
+.tg-body{ grid-column:2; grid-row:1 / span 2; }
+.tg-drill-col{ grid-column:1; grid-row:2; display:flex; flex-direction:column; min-width:0; padding:0 1.4rem 1.2rem; border-right:1px solid var(--rim); }
+@media (max-width:720px){
+  .tg-body, .tg-drill-col{ grid-column:1; grid-row:auto; }
+  .tg-drill-col{ background:transparent; padding:1.1rem 1.4rem 1.2rem; border-right:none; border-top:1px solid var(--rim); }
+  #page-dashboard > .surface-hero{ margin-bottom:.9rem; }
+  #page-dashboard > .surface-hero .surface-sub, #page-dashboard > .surface-hero .surface-badge{ display:none; }
+  #page-dashboard > .surface-hero .surface-title{ font-size:20px; letter-spacing:.02em; }
+}
 .tg-drill-tucked{ flex-direction:row; align-items:center; justify-content:space-between; padding:.55rem .8rem; }
 .tg-drill-top{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
 .tg-drill-top-btns{ display:flex; gap:.35rem; flex-wrap:wrap; }
@@ -1412,7 +1428,7 @@ body.light .tg-event-more{ color:rgba(0,0,0,.66); }
 .tg-drill-mood{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
 .tg-drill-select{ font-family:var(--mono); font-size:10px; padding:.3rem .5rem; border-radius:6px; border:1px solid var(--rim2); background:var(--bg3); color:var(--ink); cursor:pointer; max-width:100%; }
 .tg-drill-keys{ font-size:9px; }
-@media (max-width:720px){ .tg-drill-title{ font-size:21px; } .tg-drill-keys{ display:none; } .tg-verdict{ gap:.9rem; } }
+@media (max-width:720px){ .tg-drill-title{ font-size:21px; } .tg-drill-keys{ display:none; } }
 
 .tg-btn{ font-family:var(--mono); font-size:10px; letter-spacing:.04em; padding:.45rem .9rem; border-radius:7px; cursor:pointer; background:transparent; border:1px solid var(--rim2); color:var(--wa-60); transition:all .15s; }
 .tg-btn:hover{ border-color:var(--gold); color:var(--gold); background:var(--gold-dim); }
@@ -1582,6 +1598,9 @@ body.light .view-btn.active,body.light .cal-venue-select.active{color:var(--gold
 #slate-summary{margin:.8rem 0}
 #slate-apply{margin-top:1rem;white-space:normal}
 .slate-intro,.slate-empty,.slate-list-help,.slate-footnote{font-size:12px;line-height:1.6;color:var(--wa-70);margin:.6rem 0 1rem}
+.slate-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.slate-top .sec-action{flex:0 0 auto}
+#ai-settings-state{color:var(--wa-58)}
 .slate-filters{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr;gap:1rem;align-items:start}
 .slate-filters .form-group{min-width:0}
 .slate-inline-action{padding:.5rem 0 0;border:0;background:none;color:var(--gold);font-family:var(--mono);font-size:10px;cursor:pointer;text-align:left}

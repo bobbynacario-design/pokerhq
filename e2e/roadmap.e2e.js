@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { boot } = require("./lib.js");
+const { boot, openDetails } = require("./lib.js");
 
 (async () => {
   const { page, realErrors, close } = await boot({ viewport: {width: 1100, height: 900} });
@@ -14,6 +14,7 @@ const { boot } = require("./lib.js");
     ];
     syncGlobalAliases(); switchGroup("plan", "calendar");
   });
+  await openDetails(page,'slate-optimizer-card');
   await page.fill("#slate-budget", "9000");
   await page.selectOption('#slate-location','*');
   await page.locator('#slate-limits > summary').click();

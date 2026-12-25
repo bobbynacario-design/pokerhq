@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {boot,out,OWNER} = require('./lib.js');
+const {boot,out,openDetails,OWNER} = require('./lib.js');
 (async()=>{
   for (const width of [1280,390]) {
     const app=await boot({viewport:{width,height:1000}}), {page}=app;
@@ -17,6 +17,7 @@ const {boot,out,OWNER} = require('./lib.js');
         await Promise.all(['bankroll','sessions','tourneys'].map(k=>fbSave(k,window[k])));
         switchGroup('plan','calendar');
       });
+      await openDetails(page,'slate-optimizer-card');
       await page.selectOption('#slate-location','*'); await page.fill('#slate-budget','16000');
       await page.fill('#slate-from','2026-10-01'); await page.fill('#slate-to','2026-10-20');
       const build=()=>page.getByRole('button',{name:'BUILD SLATE',exact:true}).click();
@@ -115,6 +116,7 @@ const {boot,out,OWNER} = require('./lib.js');
       assert.equal(await page.inputValue('#slate-preferred-format'),'Regular');
       await page.evaluate(()=>{loadDemoMode(true);switchGroup('plan','calendar');renderSlatePreferences();});
       assert.equal(await page.inputValue('#slate-preferred-format'),'auto','demo starts with its own preferences');
+      await openDetails(page,'slate-optimizer-card');
       if (!await page.locator('#slate-personalize').evaluate(e=>e.open)) await page.locator('#slate-personalize > summary').click();
       await page.selectOption('#slate-preferred-format','Other'); await page.evaluate(()=>{clearDemoMode();renderSlatePreferences();});
       assert.equal(await page.inputValue('#slate-preferred-format'),'Regular','leaving demo restores personal preferences');

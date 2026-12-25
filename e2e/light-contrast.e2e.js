@@ -128,7 +128,8 @@ async function audit(viewport) {
   };
   for (const [label, prep] of PAGES) await scan(label, prep);
   await scan('compact playing these', () => { switchGroup('plan','calendar');tourneys.push({id:9876,date:'2099-10-03',name:'Pinned tournament',venue:'Okada Manila',buyin:3000,planning:true});renderPlannedEvents();document.getElementById('planned-details').open=true; });
-  await scan('slate whole-plan budget', () => { switchGroup('plan','calendar');renderSlateLocationFilter();document.getElementById('slate-location').value='okada';document.getElementById('slate-budget').value=18500;document.getElementById('slate-limits').open=true;renderSlateOptimizer(); });
+  await scan('AI keys and settings', () => { switchGroup('improve','strategy');document.getElementById('ai-settings-card').open=true; });
+  await scan('slate whole-plan budget', () => { switchGroup('plan','calendar');document.getElementById('slate-optimizer-card').open=true;renderSlateLocationFilter();document.getElementById('slate-location').value='okada';document.getElementById('slate-budget').value=18500;document.getElementById('slate-limits').open=true;renderSlateOptimizer(); });
   await scan('personal planning and pick explanations', () => { document.getElementById('slate-personalize').open=true;document.querySelectorAll('.slate-why').forEach(function(el){el.open=true;}); });
   await scan('calendar merge preview', () => { var a=tourneys[0];tourneys.push(Object.assign({},a,{id:9999,name:a.name+' ',planning:true,notes:'Extra source detail'}));openCalendarCleanup();previewCalendarMerge(a.id,9999); });
   await scan('calendar batch actions and group preview', () => { openCalendarCleanup();document.querySelector('#cleanup-body .cleanup-pairs').open=true; });

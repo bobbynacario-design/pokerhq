@@ -94,9 +94,18 @@
       title: fields.title,
       detail: fields.detail || "",
       ageDays: isNum(fields.ageDays) ? fields.ageDays : 0,
+      at: isNum(fields.at) ? fields.at : null,   // when it was played; only used for sorting
       action: fields.action || "open",
       priority: KINDS[kind].priority
     };
+  }
+
+  function isPlay(item) { return item.kind === "session" || item.kind === "hand"; }
+  function isRecentPlay(item) { return isPlay(item) && item.at !== null && item.ageDays <= DEBRIEF_WINDOW_DAYS; }
+  // Sessions only know their day, so two from the same day go by when they were logged.
+  function newestFirst(a, b) {
+    if (a.at !== b.at) return a.at === null ? 1 : b.at === null ? -1 : b.at - a.at;
+    return (idTime(b.ref) || 0) - (idTime(a.ref) || 0);
   }
 
   // input: {now, sessions, hands, opponents, savedDrills:[{id,title,detail}], recentVenues:[names]}
@@ -116,7 +125,8 @@
       items.push(makeItem("session", s.id, {
         title: truncate(s.name || "Session", MAX_TITLE),
         detail: (age > DEBRIEF_WINDOW_DAYS ? "Overdue debrief · played " : "No debrief yet · played ") + ageText(age),
-        ageDays: age
+        ageDays: age,
+        at: t
       }));
     });
 
@@ -133,6 +143,7 @@
         title: truncate(h.title || "Hand", MAX_TITLE),
         detail: reasons.join(" · ") + (age !== null ? " · " + ageText(age) : ""),
         ageDays: age,
+        at: t,
         action: h.needsDetails === true ? "finish" : "replay"
       }));
     });
@@ -205,10 +216,16 @@
       items.push(makeItem("drill", d.id, { title: truncate(d.title || "Drill", MAX_TITLE), detail: d.detail || "You saved this to do later", ageDays: 0 }));
     });
 
-    // most urgent kind first, oldest first within it; ties keep the order they were found in (saved drills stay in the order saved)
+    // What you just played comes first, while you still remember it: sessions and hands from the last
+    // two weeks lead the list, ahead of the older backlog. Then by kind. Within a kind, sessions and
+    // hands are newest first (undated ones last); the rest are longest waiting first. Ties keep the
+    // order they were found in (saved drills stay in the order saved).
     items.forEach(function (it, i) { it.seq = i; });
-    items.sort(function (a, b) { return b.priority - a.priority || b.ageDays - a.ageDays || a.seq - b.seq; });
-    items.forEach(function (it) { delete it.seq; });
+    items.sort(function (a, b) {
+      return (isRecentPlay(b) ? 1 : 0) - (isRecentPlay(a) ? 1 : 0) || b.priority - a.priority ||
+        (isPlay(a) ? newestFirst(a, b) : b.ageDays - a.ageDays) || a.seq - b.seq;
+    });
+    items.forEach(function (it) { delete it.seq; delete it.at; });
     var byKind = {};
     KIND_ORDER.forEach(function (k) { byKind[k] = 0; });
     items.forEach(function (it) { byKind[it.kind]++; });

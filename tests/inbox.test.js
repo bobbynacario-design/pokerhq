@@ -32,7 +32,7 @@ test("sessions: every unfinished debrief stays visible; older ones become overdu
     null,
   ];
   const r = build({ sessions });
-  assert.deepEqual(keys(r), ["session:3", "session:2", "session:1"], "oldest first within the kind");
+  assert.deepEqual(keys(r), ["session:1", "session:2", "session:3"], "newest first within the kind");
   const y = r.items.find((i) => i.ref === 1);
   assert.equal(y.title, "Yesterday's main");
   assert.equal(y.detail, "No debrief yet · played yesterday");
@@ -139,7 +139,7 @@ test("saved drills are listed as they are", () => {
   assert.deepEqual(r.items.map((i) => [i.key, i.title, i.detail]), [["drill:pre-open", "Recite your opening ranges", "Preflop · 2 min"], ["drill:x", "Drill", "You saved this to do later"]]);
 });
 
-test("the list is ordered by kind (debrief, hands, lessons, villains, drills), then oldest first", () => {
+test("the list is ordered by kind (debrief, hands, lessons, villains, drills), sessions and hands newest first", () => {
   const r = build({
     sessions: [{ id: 1, name: "S1", date: isoDaysAgo(1) }, { id: 2, name: "S2", date: isoDaysAgo(6) }],
     hands: [{ id: ago(5), title: "old marker", needsDetails: true }, { id: ago(1), title: "new marker", needsDetails: true }, { id: ago(8), title: "H", lesson: "L", tags: [] }],
@@ -148,12 +148,23 @@ test("the list is ordered by kind (debrief, hands, lessons, villains, drills), t
     recentVenues: ["Okada"],
   });
   assert.deepEqual(r.items.map((i) => i.kind), ["session", "session", "hand", "hand", "lesson", "opponent", "drill"]);
-  assert.deepEqual(r.items.filter((i) => i.kind === "session").map((i) => i.ref), [2, 1], "the older debrief first");
-  assert.deepEqual(r.items.filter((i) => i.kind === "hand").map((i) => i.title), ["old marker", "new marker"]);
+  assert.deepEqual(r.items.filter((i) => i.kind === "session").map((i) => i.ref), [1, 2], "the latest debrief first");
+  assert.deepEqual(r.items.filter((i) => i.kind === "hand").map((i) => i.title), ["new marker", "old marker"]);
   assert.deepEqual(r.byKind, { session: 2, hand: 2, leak: 0, lesson: 1, opponent: 1, drill: 1 });
   assert.equal(r.total, 7);
   assert.deepEqual(I.KIND_ORDER, ["session", "hand", "leak", "lesson", "opponent", "drill"]);
   I.KIND_ORDER.forEach((k) => assert.ok(I.KINDS[k].label && I.KINDS[k].icon));
+});
+
+test("what was just played leads the backlog, whatever its kind", () => {
+  const r = build({
+    sessions: [{ id: ago(3) + 1, name: "Noon turbo", date: isoDaysAgo(3) }, { id: ago(3) + 2, name: "Night main", date: isoDaysAgo(3) }, { id: 9, name: "Old", date: isoDaysAgo(15) }, { id: 8, name: "Older", date: isoDaysAgo(60) }],
+    hands: [{ id: ago(40), title: "old hand", needsDetails: true }, { id: 5, title: "undated hand", needsDetails: true }, { id: ago(14), title: "two weeks", needsDetails: true }],
+    opponents: [{ id: ago(200), name: "Longest", venue: "Okada", notes: "n" }, { id: ago(100), name: "Long", venue: "Okada", notes: "n" }],
+    recentVenues: ["Okada"],
+  });
+  assert.deepEqual(r.items.map((i) => i.title), ["Night main", "Noon turbo", "two weeks", "Old", "Older", "old hand", "undated hand", "Longest", "Long"]);
+  assert.ok(r.items.every((i) => !("at" in i) && !("seq" in i)), "the sorting helpers don't leak out");
 });
 
 test("resolving writes a flag on the record, removes the item, and can be undone exactly", () => {

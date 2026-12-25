@@ -75,8 +75,15 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
   survives edits, sync, JSON backups and the appended CSV column.
 - Readiness shows **Complete check-in** until all six answers are available. Skip remains
   available; Start Session enables after the check-in is complete.
-- Home puts active play first and tucks workspace settings and detailed analysis into
-  expandable panels. Calendar email and phone-notification settings start collapsed.
+- Home puts active play first, then the verdict, bankroll, this month's result, buy-in limits and
+  next event. On a phone the Daily Drill follows them. Workspace settings are the last panel.
+- Calendar shows pinned events and the calendar itself first. The Slate Optimizer starts collapsed
+  above it; cleanup, .ics export, email and phone-notification settings sit below it.
+- Strategy starts with practice drills and study notes. The AI keys are in a collapsed panel whose
+  summary says whether anything needs setting up.
+- **Back and Forward** follow sections and sub-tabs and restore the scroll position. Back closes an
+  open pop-up first. The history steps are in `index.html` ("BACK AND FORWARD"): new navigation
+  should go through `switchGroup` / `switchTab`, and pop-ups through `openModal` / `closeModal`.
 
 ## More planning, demo and practice tools
 
@@ -186,7 +193,7 @@ preview and review, variable costs, Privacy Mode, reload and demo isolation on d
 Suites: `smoke` (boot, calculator, sessions, bankroll check, restore + undo), `signin` (the gate; the
 Google button is on the first screen at ten window sizes), `active-session` (start, timer, check-in,
 bullets, capture a hand and a villain, log the result), `save-reload` (nothing vanishes on reload or on
-a new device), `reliability` (weak wifi, a refresh mid-session, LOG TIMER, impossible numbers), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
+a new device), `navigation` (what comes first on Home, Calendar and Strategy; Back and Forward through sections, pop-ups, Help and a reload), `reliability` (weak wifi, a refresh mid-session, LOG TIMER, impossible numbers), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
 4.5:1 text contrast in light mode, desktop and phone), `calendar-bars` (readable full-name event bars, seven equal
 columns at desktop / laptop / phone widths), `privacy` (with Privacy Mode on, every page, pop-up, chart and
 tooltip is swept for a readable amount), `live-markers` (the six one-tap buttons, finish-later, tag filters,
@@ -257,7 +264,9 @@ player ticks reaches the calendar.
 ### Review Inbox
 
 REVIEW → Inbox (with a count badge, and a card on Home) lists what is waiting for a second look.
-`js/data/inbox.js` builds it from six sources. Unresolved hands are not duplicated as lessons, and dismissed recurring leaks return after three new examples:
+`js/data/inbox.js` builds it from six sources. Unresolved hands are not duplicated as lessons, and dismissed recurring leaks return after three new examples.
+Sessions and hands are listed newest first, and those from the last 14 days lead the Home card ahead of older items;
+lessons and villain notes are listed longest-waiting first:
 
 | Source | Shows when | "Mark resolved" writes |
 | --- | --- | --- |

@@ -120,19 +120,27 @@
       '</div>';
   }
 
+  // Profit or loss from this calendar month's sessions, next to the bankroll.
+  function monthStat() {
+    if (typeof getMonthlyProgress !== 'function') return '';
+    var profit = getMonthlyProgress().profit;
+    return '<div class="tg-stat"><span class="tg-stat-label">This month</span><span class="tg-stat-val' +
+      (profit > 0 ? ' tg-up' : profit < 0 ? ' tg-down' : '') + '">' + curr(profit) + '</span></div>';
+  }
+
   function goalsBlock() {
     if (typeof getMonthlyGoals !== 'function' || typeof getMonthlyProgress !== 'function') return '';
     var g = getMonthlyGoals(), p = getMonthlyProgress();
     if (!(g.profit || g.volume || g.study)) {
       return '<div class="tg-goals tg-goals-empty">' +
-        '<span class="tg-goals-label">This month</span>' +
+        '<span class="tg-goals-label">Monthly goals</span>' +
         '<button class="tg-btn tg-btn-mini" onclick="tgSetGoals()">SET GOALS</button></div>';
     }
     var rows = '';
     if (g.profit) rows += miniGoal('Profit', p.profit, g.profit, curr(p.profit), money(g.profit), 'var(--gold)');
     if (g.volume) rows += miniGoal('Tourneys', p.volume, g.volume, String(p.volume), String(g.volume), 'var(--blue)');
     if (g.study) rows += miniGoal('Study', p.study, g.study, String(p.study), String(g.study), 'var(--purple)');
-    return '<div class="tg-goals"><div class="tg-goals-label">This month</div>' + rows + '</div>';
+    return '<div class="tg-goals"><div class="tg-goals-label">Monthly goals</div>' + rows + '</div>';
   }
 
   // Open the monthly-goals editor (lower on HOME) and scroll it into view.
@@ -273,11 +281,11 @@
             '<div class="tg-verdict-label">' + label + '</div>' +
             '<div class="tg-verdict-sub">' + (subHtml !== null ? subHtml : escape(sub)) + '</div>' +
           '</div>' +
-          '<div id="tg-drill" class="tg-drill"></div>' +
         '</div>' +
         '<div class="tg-body">' +
           '<div class="tg-stats">' +
             '<div class="tg-stat"><span class="tg-stat-label">Bankroll</span><span class="tg-stat-val">' + money(br) + '</span></div>' +
+            monthStat() +
             '<div class="tg-stat"><span class="tg-stat-label">Recommended</span><span class="tg-stat-val">' + money(rec) + '</span></div>' +
             '<div class="tg-stat"><span class="tg-stat-label">Stretch</span><span class="tg-stat-val">' + money(stretch) + '</span></div>' +
             '<div class="tg-stat"><span class="tg-stat-label">Shots</span><span class="tg-stat-val">' + (rec > 0 ? shots + 'x' : '—') + '</span></div>' +
@@ -287,13 +295,15 @@
             '<div class="tg-next-label">' + dayHeading + (events.length ? '<span class="tg-jump-hint">view in calendar ↗</span>' : '') + '</div>' +
             (events.length ? '<div class="tg-event-list">' + listHtml + '</div>' : '<div class="tg-next-body">Nothing scheduled</div>') +
           '</div>' +
-          goalsBlock() +
           '<div class="tg-actions">' + primaryBtn +
             '<button class="tg-btn" onclick="startSessionFromHome()">MANUAL SESSION</button>' +
           '</div>' +
+          goalsBlock() +
         '</div>' +
+        '<div class="tg-drill-col ' + cls + '"><div id="tg-drill" class="tg-drill"></div></div>' +
       '</div>';
-    // The Daily Drill fills the left column under the verdict (daily-drill.js).
+    // The Daily Drill (daily-drill.js) fills the left column under the verdict on a wide
+    // screen, and comes after the numbers and the next event on a phone.
     if (typeof window.renderDailyDrill === 'function') window.renderDailyDrill();
   };
 
