@@ -251,7 +251,7 @@ function clearDemoMode() {
   }
   if(window.syncGlobalAliases)window.syncGlobalAliases();
   renderSessionEditBanner();
-  if(window.__pokerhqAuthUid){document.getElementById('signout-btn').style.display='';if(window.fbLoadAll)window.fbLoadAll();}
+  if(window.__pokerhqAuthUid){document.getElementById('signout-btn').style.display='';if(_isOnline)flushOfflineQueue();if(window.fbLoadAll)window.fbLoadAll();}
   else if(window.pokerhqShowSignIn)window.pokerhqShowSignIn();
   else document.getElementById('login-overlay').classList.remove('hidden');
   refreshDashboard();

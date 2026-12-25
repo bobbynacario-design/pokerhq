@@ -205,7 +205,9 @@ const { boot, freezeMotion } = require("./lib.js");
   await settle(200);
   const inGrid = async () => page.$$eval("#cal-days-grid .cal-event-bar", (b) => b.map((x) => x.textContent.trim()));
   assert.deepEqual((await inGrid()).filter((n) => n === "No Year Main").length > 0, true, "it is on the month grid the player is looking at");
-  assert.doesNotMatch(await text("#undo-toast-label"), /showing/, "the calendar did not have to move, so the toast does not say it did");
+  // The event is 10 days away: late in a month that is next month, and then the calendar does move and the toast says so.
+  if (dates.d10.slice(0, 7) === dates.today.slice(0, 7)) assert.doesNotMatch(await text("#undo-toast-label"), /showing/, "the calendar did not have to move, so the toast does not say it did");
+  else assert.match(await text("#undo-toast-label"), new RegExp("showing " + new Date(dates.d10 + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) + "$"), "the calendar moved to the event's month, and the toast says where");
   await page.click("#undo-toast .toast-btn"); await settle();
   ok("a poster with no year never lands in a past year: the date moves to the next one coming up, is warned about, and shows on this month's grid");
 

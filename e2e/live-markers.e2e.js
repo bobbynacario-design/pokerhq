@@ -29,7 +29,9 @@ const { boot, freezeMotion } = require("./lib.js");
   await page.waitForSelector(play(".live-markers"));
   const labels = await page.$$eval(play(".lm-btn .lm-label"), (els) => els.map((e) => e.textContent));
   assert.deepEqual(labels, ["Big pot", "ICM spot", "Opponent read", "Uncertain decision", "Tilt", "Review later"]);
-  const sizes = await page.$$eval(play(".lm-btn"), (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  // Find and measure in one step: a sync event may redraw the card, and a button that was just replaced measures 0x0.
+  const sizes = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), play(".lm-btn"));
+  assert.equal(sizes.length, 6);
   sizes.forEach(([w, h]) => assert.ok(w >= 100 && h >= 60, "a big tap target, got " + w + "x" + h));
   ok("six big buttons in order: " + labels.join(" · ") + " (each " + sizes[0].join("x") + "px)");
 

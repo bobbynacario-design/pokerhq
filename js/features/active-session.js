@@ -30,6 +30,54 @@ function saveScopedUiJson(baseKey, value) {
   } catch (e) {}
 }
 
+// Result and detail fields of the session form. The draft keeps them exactly as typed
+// (in draft.resultForm), so a reload before LOG SESSION loses nothing.
+var SESSION_RESULT_FIELDS = ['s-prize','s-bounty','s-position','s-field','s-final-table','s-hours','s-notes',
+  's-player-share','s-markup','s-backer-count','s-backers','s-trip','s-satseat'];
+
+function readResultField(el) { return el.type === 'checkbox' ? (el.checked ? 'yes' : '') : el.value; }
+function writeResultField(el, value) { if (el.type === 'checkbox') el.checked = value === 'yes'; else el.value = value; }
+
+function collectResultDraft() {
+  var form = {};
+  SESSION_RESULT_FIELDS.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el || (id === 's-hours' && _activeSessionDraft.tournamentRunId)) return;   // linked days own their hours
+    var value = readResultField(el);
+    if (value) form[id] = value;
+  });
+  if (Object.keys(form).length) _activeSessionDraft.resultForm = form;
+  else delete _activeSessionDraft.resultForm;
+}
+
+// Runs on every keystroke, so it stores the draft without redrawing the session card.
+function saveResultDraft() {
+  if (window._editingSessionId || !_activeSessionDraft) return;
+  collectResultDraft();
+  saveScopedUiJson(ACTIVE_SESSION_DRAFT_STORAGE_KEY, _activeSessionDraft);
+}
+
+function clearResultDraft() {
+  if (!_activeSessionDraft) return;
+  delete _activeSessionDraft.resultForm;
+  delete _activeSessionDraft.hoursAuto;
+  saveScopedUiJson(ACTIVE_SESSION_DRAFT_STORAGE_KEY, _activeSessionDraft);
+}
+
+function hydrateResultDraft(force) {
+  var form = _activeSessionDraft.resultForm;
+  if (!form) return;
+  if (form['s-trip'] && typeof populateTripSelects === 'function') populateTripSelects();
+  SESSION_RESULT_FIELDS.forEach(function(id) {
+    var el = document.getElementById(id), value = form[id] || '';
+    if (!el || (!force && readResultField(el))) return;
+    writeResultField(el, value);
+    var panel = value && el.closest('details.session-options');
+    if (panel) panel.open = true;   // restored entries should be visible, not hidden in a closed panel
+  });
+  if (window.renderStakingInputSummary) renderStakingInputSummary();
+}
+
 function initActiveSessionFeature() {
   _activeSessionDraft = readScopedUiJson(ACTIVE_SESSION_DRAFT_STORAGE_KEY, LEGACY_ACTIVE_SESSION_DRAFT_STORAGE_KEY, null);
 }
@@ -69,16 +117,17 @@ function cloudSizeWarningHtml() {
 
 function getReliabilitySnapshot() {
   var meta = window._syncMeta || { status:'syncing', msg:'Loading...', updated:Date.now() };
-  var queued = Object.keys(_offlineQueue || {}).length;
+  var queued = _pendingSaves.keys().length;
   var status = meta.status || 'syncing';
   if (!_isOnline) status = queued ? 'retrying' : 'offline';
+  else if (status === 'ok' && queued) status = 'retrying';
   return {
     status: status,
     message: meta.msg || 'Loading...',
     queueCount: queued,
     mode: window._demoMode ? 'Demo data' : 'Real data',
     detail: !_isOnline ? (queued ? queued+' change'+(queued!==1?'s':'')+' waiting to sync' : 'Offline. Changes stay on this device until you reconnect.') :
-      (status==='syncing' ? 'Writing changes now.' : status==='ok' ? 'Remote and local data are aligned.' : status==='error' ? (meta.tooLarge ? 'A list is too large to sync. Your data is safe on this device.' : 'Sync failed. Local data is still available.') : 'Waiting to reconnect.')
+      (status==='syncing' ? 'Writing changes now.' : status==='ok' ? 'Remote and local data are aligned.' : status==='retrying' ? queued+' change'+(queued!==1?'s':'')+' waiting for the cloud to confirm. Safe on this device.' : status==='error' ? (meta.tooLarge ? 'A list is too large to sync. Your data is safe on this device.' : 'Sync failed. Local data is still available.') : 'Waiting to reconnect.')
   };
 }
 
@@ -163,6 +212,7 @@ function syncActiveDraftFromForm() {
   _activeSessionDraft.energy = parseFloat(document.getElementById('s-energy').value) || _activeSessionDraft.energy || 0;
   _activeSessionDraft.sleep = parseFloat(document.getElementById('s-sleep').value) || _activeSessionDraft.sleep || 0;
   _activeSessionDraft.fasting = document.getElementById('s-fasting').value || _activeSessionDraft.fasting || '';
+  collectResultDraft();
   persistActiveSessionDraft();
 }
 
@@ -187,6 +237,7 @@ function hydrateSessionFormFromDraft(force) {
     if (!el) return;
     if (force || !el.value) el.value = item[1];
   });
+  hydrateResultDraft(force);
   if (typeof hydrateMultiDayForm === 'function') hydrateMultiDayForm();
 }
 
@@ -457,7 +508,11 @@ function jumpToSessionResult() {
   switchGroup('play','sessions');
   var elapsed = _timerInterval ? Date.now() - _timerStart : _timerElapsed;
   var hours = document.getElementById('s-hours');
-  if (!hours.value && elapsed > 0) hours.value = (elapsed / 3600000).toFixed(1);
+  // Fill the hours from the clock, and keep them current until the player types their own.
+  if (elapsed > 0 && (!hours.value || (_activeSessionDraft && hours.value === _activeSessionDraft.hoursAuto))) {
+    hours.value = (elapsed / 3600000).toFixed(1);
+    if (_activeSessionDraft) { _activeSessionDraft.hoursAuto = hours.value; saveResultDraft(); }
+  }
   document.getElementById('session-log-form').scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('s-prize').focus({preventScroll:true});
   if (typeof hydrateMultiDayForm === 'function') hydrateMultiDayForm();
@@ -622,6 +677,10 @@ function logTimerToSession() {
   var hours = _timerElapsed / 3600000;
   var hoursField = document.getElementById('s-hours');
   if (hoursField) hoursField.value = hours.toFixed(1);
+  // The clock is zeroed below, so the hours have to be stored first.
+  ensureActiveSessionDraft();
+  delete _activeSessionDraft.hoursAuto;
+  syncActiveDraftFromForm();
   switchGroup('play','sessions');
   alert('Timer logged: '+hours.toFixed(1)+'h. Finish the session result below and PokerHQ will open the debrief automatically.');
   _timerElapsed = 0;

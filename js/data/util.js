@@ -58,6 +58,26 @@
     return pos >= 1 && pos <= 3 ? "final" : "itm";
   }
 
+  // The first impossible number on the session form, as {field, message}, or null.
+  // Values are what was typed (text); blank means "not recorded" and is fine.
+  function sessionInputProblem(v) {
+    var o = v || {};
+    var labels = { buyin: "Buy-in", rebuy: "Rebuys", prize: "Prize", bounties: "Bounties", hours: "Hours played", position: "Finish position", field: "Field size" };
+    var order = ["buyin", "rebuy", "prize", "bounties", "position", "field", "hours"];
+    function given(k) { return o[k] !== undefined && o[k] !== null && String(o[k]).trim() !== ""; }
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i], n = Number(o[k]);
+      if (!given(k)) continue;
+      if (!isFinite(n)) return { field: k, message: labels[k] + " needs to be a number." };
+      if (n < 0) return { field: k, message: labels[k] + " can't be negative." };
+      if ((k === "position" || k === "field") && Math.floor(n) !== n) return { field: k, message: labels[k] + " needs to be a whole number." };
+    }
+    if (Number(o.position) > 0 && Number(o.field) > 0 && Number(o.position) > Number(o.field)) {
+      return { field: "position", message: "Finish position " + Number(o.position) + " can't be higher than the field size of " + Number(o.field) + "." };
+    }
+    return null;
+  }
+
   // Game formats offered on the session form. Calendar events use the same words
   // (plus a few the AI research adds), so a session started from the calendar
   // lands on the right one.
@@ -212,6 +232,7 @@
     todayLocal: todayLocal,
     sessionResult: sessionResult,
     sessionWinnings: sessionWinnings,
+    sessionInputProblem: sessionInputProblem,
     SESSION_FORMATS: SESSION_FORMATS,
     normalizeFormat: normalizeFormat,
     normalizeSessions: normalizeSessions,

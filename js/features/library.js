@@ -160,6 +160,7 @@ function editSatellite(id) {
 }
 
 function addSatellite() {
+  if (!buyinFieldIsValid('sat-buyin')) return;
   if (_editingSatId) {
     var existing = satellites.find(function(x) { return x.id === _editingSatId; });
     if (!existing) { _editingSatId = null; return; }
