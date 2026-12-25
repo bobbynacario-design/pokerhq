@@ -447,7 +447,25 @@ function confirmReadinessCheck() {
   _readinessBypass = false;
 }
 
+// A cloud update can arrive while you type your stack, level or blind clock into the card. Redrawing
+// then would replace the box and lose the rest of what you type, so that redraw waits until you leave it.
+var SESSION_CARDS = '#dashboard-active-session-wrap, #play-active-session-wrap';
+var _sessionCardWaiting = false;
+function typingInSessionCard() {
+  var el = document.activeElement;
+  return !!(el && el.matches && el.matches('input, select, textarea') && el.closest(SESSION_CARDS));
+}
+document.addEventListener('focusout', function(e) {
+  if (!_sessionCardWaiting || !e.target.closest || !e.target.closest(SESSION_CARDS)) return;
+  // Leaving the box is often the start of a tap on a button in this card: let that tap finish first.
+  setTimeout(function() {
+    if (_sessionCardWaiting && !typingInSessionCard()) renderActiveSessionSurface();
+  }, 500);
+});
+
 function renderActiveSessionSurface() {
+  if (window._backgroundRedraw && typingInSessionCard()) { _sessionCardWaiting = true; return; }
+  _sessionCardWaiting = false;
   var targetIds = ['dashboard-active-session-wrap','play-active-session-wrap'];
   var timerState = _timerInterval ? 'Running' : (_timerElapsed > 0 ? 'Paused' : 'Ready');
   var label = getActiveSessionLabel();

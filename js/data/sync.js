@@ -101,8 +101,15 @@ function applyLoadedValue(key, value) {
   if (key === "drillState") { window.drillState = value; if (window.renderDailyDrill) window.renderDailyDrill(); }
   if (key === "reviewState") { window.reviewState = value; if (window.refreshInbox) window.refreshInbox(); }
   if (window.syncGlobalAliases) window.syncGlobalAliases();
-  if (key === "timer" && window.restoreTimerState) window.restoreTimerState(value);
+  if (key === "timer" && window.restoreTimerState) inBackground(function() { window.restoreTimerState(value); });
   localStorage.setItem(getLocalStorageKey(key), JSON.stringify(value));
+}
+
+// Redraws the user didn't ask for. renderActiveSessionSurface() holds back while someone is typing
+// in the session card, because a redraw would take the box away from under the keyboard.
+function inBackground(redraw) {
+  window._backgroundRedraw = true;
+  try { redraw(); } finally { window._backgroundRedraw = false; }
 }
 
 function refreshAllUi() {
@@ -144,7 +151,7 @@ function scheduleRealtimeRefresh(key) {
     pendingRefreshKeys = new Set();
     refreshTimer = null;
     try {
-      refreshRealtimeUi(keys);
+      inBackground(function() { refreshRealtimeUi(keys); });
     } catch (error) {
       console.error("refreshRealtimeUi error:", error);
     }
@@ -368,7 +375,7 @@ export async function fbLoadAll() {
       engine.ingest(key, value);
     });
     setSyncStatus("ok", "Synced");
-    if (!window._demoMode) refreshAllUi();
+    if (!window._demoMode) inBackground(refreshAllUi);
   } catch (error) {
     if (error && error.code === "permission-denied") {
       handleAccessDenied();
