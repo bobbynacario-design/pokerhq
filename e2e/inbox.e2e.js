@@ -211,6 +211,7 @@ const { boot, freezeMotion, OWNER } = require("./lib.js");
   // 9. phone: badge on the bottom REVIEW tab, rows stack, nothing sideways
   await page.setViewportSize({ width: 390, height: 844 });
   await openInbox();
+  assert.deepEqual(await badge(), ["2"], "phone shows the count once, on Review");
   const phone = await page.evaluate(() => {
     const mobBadge = document.querySelector("#mob-review .inbox-badge");
     const r = mobBadge.getBoundingClientRect();

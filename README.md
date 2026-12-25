@@ -82,6 +82,9 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
   available; Start Session enables after the check-in is complete.
 - Home puts active play first, then the verdict, bankroll, this month's result, buy-in limits and
   next event. On a phone the Daily Drill follows them. Workspace settings are the last panel.
+- On mobile, **Home**, **Plan**, **Play** and **Review** are always in the bottom bar.
+  **More** opens Treasury, Improve, Help, Weekly report and Install app when supported.
+  In demo mode, Tour and Clear demo have their own row below the brand and privacy controls.
 - Calendar shows pinned events and the calendar itself first. The Slate Optimizer starts collapsed
   above it; cleanup, .ics export, email and phone-notification settings sit below it.
 - Strategy starts with practice drills and study notes. The AI keys are in a collapsed panel whose

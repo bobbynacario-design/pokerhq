@@ -242,7 +242,10 @@ test("the pieces are wired up: scripts, offline cache, the page, the nav, the Ho
   assert.match(html, /id="inbox-list"/);
   assert.match(html, /id="inbox-home-wrap"/);
   assert.equal((html.match(/data-page="inbox"/g) || []).length, 2, "desktop and phone sub-tabs");
-  assert.ok((html.match(/class="inbox-badge"/g) || []).length >= 4, "badges on the REVIEW tab, the phone tab and both Inbox sub-tabs");
+  for (const owner of ['id="gtab-review"', 'class="subtab" data-page="inbox"', 'id="mob-review"']) {
+    const button = html.split("<button ").find(part => part.split(">")[0].includes(owner));
+    assert.ok(button && button.split("</button>")[0].includes('class="inbox-badge"'), "missing badge on " + owner);
+  }
   assert.match(html, /if \(id==='inbox'\)/, "switchTab draws the page");
   assert.match(read("js/features/review.js"), /markSessionDebriefed\(/, "the session detail can mark a debrief done");
   assert.match(read("js/features/library.js"), /existing\.updatedAt = Date\.now\(\)/, "editing a villain counts as touching the notes");

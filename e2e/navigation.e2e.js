@@ -86,7 +86,10 @@ async function backAndForward() {
     await page.click("#mob-plan");
     assert.equal(await page.evaluate(() => window.scrollY), 0, "a section you open starts at the top");
     await page.click("#mob-subtabs-plan [data-page=satellite]");
+    await page.click("#mob-more");
     await page.click("#mob-wallet");
+    assert.equal(await where(), "wallet/more");
+    assert.equal(await page.getAttribute("#mob-wallet", "aria-current"), "true");
     await go("back", "satellite/plan");
     await go("back", "calendar/plan");
     assert.equal(await page.evaluate(() => document.querySelector("#mob-subtabs-plan [data-page=calendar]").classList.contains("active")), true);
@@ -138,16 +141,19 @@ async function backAndForward() {
     ok("a dialog that opens another section leaves Back working on both sides");
 
     // 7. headings inside Help
+    await page.click("#mob-more");
     await page.click("#mob-help");
     await page.locator('#page-help a[href="#faq"]').first().click();
     assert.ok(await page.evaluate(() => window.scrollY) > 1000, "the link jumps to its heading");
     await page.evaluate(() => history.back());
     await page.waitForFunction(() => window.scrollY < 1000, null, { timeout: 4000 });
-    assert.equal(await where(), "help/help", "Back returns to the contents list first");
+    assert.equal(await where(), "help/more", "Back returns to the contents list first");
+    assert.equal(await page.getAttribute("#mob-help", "aria-current"), "true");
     await go("back", "calendar/plan");
     ok("Help headings are steps too");
 
     // 8. leaving the demo keeps the history usable
+    await page.click("#mob-more");
     await page.click("#mob-wallet");
     await page.evaluate(() => { clearDemoMode(); });
     assert.equal(await page.evaluate(() => !!(history.state && history.state.pokerhq)), true);

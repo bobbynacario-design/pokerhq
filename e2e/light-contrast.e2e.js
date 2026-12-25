@@ -127,6 +127,10 @@ async function audit(viewport) {
     (await page.evaluate(MEASURE)).forEach((r) => problems.push(Object.assign({ page: label }, r)));
   };
   for (const [label, prep] of PAGES) await scan(label, prep);
+  if (viewport.width <= 768) {
+    await scan("mobile More menu", () => { switchGroup("improve"); document.getElementById("mob-more").click(); });
+    await page.evaluate(() => closeModal("modal-more"));
+  }
   await scan('compact playing these', () => { switchGroup('plan','calendar');tourneys.push({id:9876,date:'2099-10-03',name:'Pinned tournament',venue:'Okada Manila',buyin:3000,planning:true});renderPlannedEvents();document.getElementById('planned-details').open=true; });
   await scan('AI keys and settings', () => { switchGroup('improve','strategy');document.getElementById('ai-settings-card').open=true; });
   await scan('slate whole-plan budget', () => { switchGroup('plan','calendar');document.getElementById('slate-optimizer-card').open=true;renderSlateLocationFilter();document.getElementById('slate-location').value='okada';document.getElementById('slate-budget').value=18500;document.getElementById('slate-limits').open=true;renderSlateOptimizer(); });

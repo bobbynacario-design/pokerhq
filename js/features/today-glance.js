@@ -251,6 +251,7 @@
     // Next pinned event — the user's own "I'm playing this" pick, shown above the
     // day's slate so it's the first thing read on HOME.
     var planned = nextPlanned();
+    var onlyPlanned = planned && events.length === 1 && events[0].id === planned.id;
     var plannedHtml = '';
     if (planned) {
       var pr = eventRange(planned);
@@ -290,11 +291,11 @@
             '<div class="tg-stat"><span class="tg-stat-label">Stretch</span><span class="tg-stat-val">' + money(stretch) + '</span></div>' +
             '<div class="tg-stat"><span class="tg-stat-label">Shots</span><span class="tg-stat-val">' + (rec > 0 ? shots + 'x' : '—') + '</span></div>' +
           '</div>' +
-          plannedHtml +
+          (onlyPlanned ? '<div class="tg-next tg-next-pinned">' + plannedHtml + '</div>' : plannedHtml +
           '<div class="tg-next">' +
             '<div class="tg-next-label">' + dayHeading + (events.length ? '<span class="tg-jump-hint">view in calendar ↗</span>' : '') + '</div>' +
             (events.length ? '<div class="tg-event-list">' + listHtml + '</div>' : '<div class="tg-next-body">Nothing scheduled</div>') +
-          '</div>' +
+          '</div>') +
           '<div class="tg-actions">' + primaryBtn +
             '<button class="tg-btn" onclick="startSessionFromHome()">MANUAL SESSION</button>' +
           '</div>' +

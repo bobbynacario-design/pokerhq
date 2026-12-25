@@ -13,8 +13,8 @@
 <title>PokerHQ — Tournament Intelligence</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261225d"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261225d">
+<script type="module" src="./js/app.js?v=20261225e"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261225e">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -88,7 +88,7 @@
 <!-- NAV -->
 <nav class="nav">
   <div class="nav-row">
-    <div style="display:flex;align-items:center;gap:1.5rem">
+    <div class="nav-left">
       <div class="nav-brand" aria-label="PokerHQ">
         <div class="nav-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -112,7 +112,7 @@
       </div>
     </div>
     <div class="nav-right">
-      <button class="theme-toggle" id="signout-btn" onclick="pokerhqSignOut()" title="Sign out" style="display:none">
+      <button class="theme-toggle" id="signout-btn" onclick="pokerhqSignOut()" title="Sign out" aria-label="Sign out" style="display:none">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
           <polyline points="16 17 21 12 16 7"/>
@@ -120,14 +120,18 @@
         </svg>
       </button>
       <button class="theme-toggle" id="privacy-toggle" onclick="PokerHQPrivacy.toggle()" title="Privacy Mode is off. Click to hide amounts on screen." aria-label="Privacy Mode: hide amounts" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle light or dark theme">🌙</button>
       <div class="clock-nav" id="clock">--:--</div>
       <div class="clock-nav" id="sync-status" style="letter-spacing:.04em">○ Loading...</div>
-      <div class="demo-badge" id="demo-badge">👁 DEMO</div>
-      <button class="btn-demo-clear" id="demo-clear-btn" onclick="clearDemoMode()">✕ CLEAR DEMO</button>
-      <button class="btn-demo-clear" id="demo-tour-btn" onclick="startDemoTour()">TOUR</button>
-      <button class="btn-pdf" id="install-app-btn" style="display:none" onclick="pokerhqInstallApp()" title="Install PokerHQ as a desktop app">&#10515; INSTALL APP</button>
-      <button class="btn-pdf" onclick="exportPDF()">⬇ WEEKLY REPORT</button>
+      <div class="demo-controls">
+        <div class="demo-badge" id="demo-badge">Demo</div>
+        <button class="btn-demo-clear" id="demo-tour-btn" onclick="startDemoTour();window.scrollTo(0,0)">Tour</button>
+        <button class="btn-demo-clear" id="demo-clear-btn" onclick="clearDemoMode()">Clear demo</button>
+      </div>
+      <div id="nav-tools">
+        <button class="btn-pdf" id="install-app-btn" style="display:none" onclick="pokerhqInstallApp()" title="Install PokerHQ">&#10515; Install app</button>
+        <button class="btn-pdf" id="weekly-report-btn" onclick="exportPDF()">⬇ Weekly report</button>
+      </div>
     </div>
   </div>
   <!-- Sub-tab row — hidden for HOME, revealed for other groups -->
@@ -779,7 +783,7 @@
 <div class="page" id="page-calendar">
   <div class="sec-hdr">
     <div class="sec-title"><span>♣</span>Tournament Calendar</div>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <div class="calendar-actions">
       <button class="sec-action primary" onclick="openNewTourneyModal()">+ ADD TOURNAMENT</button>
       <button class="sec-action" id="cal-poster-btn" onclick="openPosterImport()" title="Take or choose a photo of a tournament poster and add its events after you check them">📷 IMPORT POSTER</button>
       <button class="sec-action" id="cal-update-btn" onclick="runCalendarUpdate()" title="Web-search upcoming PH &amp; APAC tournaments and add them — satellites tagged automatically. Uses your OpenAI key; run every 2–3 weeks.">✨ UPDATE EVENTS</button>
@@ -924,7 +928,7 @@
 
   <!-- Manual Strategy Form -->
   <div class="form-card">
-    <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--wa-40);text-transform:uppercase;margin-bottom:1rem">Add Study Note</div>
+    <h2 class="sec-title" style="margin-bottom:1rem">Add study note</h2>
     <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Week / Date</label>
@@ -1150,7 +1154,7 @@
     <span class="callout-icon">♠</span>
     <div class="callout-body">
       <strong>The nav groups</strong>
-      Across the top (and along the bottom on a phone) are <strong>HOME</strong>, <strong>PLAN</strong>, <strong>PLAY</strong>, <strong>TREASURY</strong>, <strong>REVIEW</strong>, <strong>IMPROVE</strong>, and <strong>❓ HELP</strong> (this guide). HOME is your dashboard; PLAN through IMPROVE each open a row of sub-tabs. <strong>Back</strong> on your phone or browser returns to the section you came from, and closes an open pop-up first. This guide follows them in the order you'd use them for a real event.
+      On a phone, use <strong>Home</strong>, <strong>Plan</strong>, <strong>Play</strong> and <strong>Review</strong> along the bottom. Open <strong>More</strong> for Treasury, Improve, Help and the weekly report. On desktop, all sections are in the top bar. <strong>Back</strong> closes an open dialog first, then returns you to your previous page.
     </div>
   </div>
 
@@ -1241,7 +1245,7 @@
   <ol class="action-list">
     <li><span class="al-num">1</span><div>Open the app and the PokerHQ login card appears.</div></li>
     <li><span class="al-num">2</span><div>Click <strong>Sign in with Google</strong> and choose your account. The app loads with your data synced.</div></li>
-    <li><span class="al-num">3</span><div><strong>Install it (optional but recommended):</strong> click <strong>⤓ INSTALL APP</strong> in the top bar — or <strong>Install as desktop app</strong> on the login card. It becomes a standalone window with the spade icon, pinnable to your taskbar or dock.</div></li>
+    <li><span class="al-num">3</span><div>When your browser supports installation, choose <strong>Install app</strong> in the top bar or in <strong>More</strong> on a phone. You can also install from the login card.</div></li>
   </ol>
   <div class="callout info">
     <span class="callout-icon">📲</span>
@@ -1591,7 +1595,7 @@
   <table>
     <thead><tr><th>Export</th><th>Where</th><th>Use it for</th></tr></thead>
     <tbody>
-      <tr><td><strong>Weekly Report (PDF)</strong></td><td>Top bar — <strong>⬇ WEEKLY REPORT</strong></td><td>A printable snapshot: bankroll, career stats, recent sessions, staking, and notes</td></tr>
+      <tr><td><strong>Weekly Report (PDF)</strong></td><td><strong>Weekly report</strong> in the top bar or under <strong>More</strong> on mobile</td><td>A printable snapshot of your bankroll, career stats, recent sessions, staking, and notes</td></tr>
       <tr><td><strong>Sessions (CSV)</strong></td><td>PLAY → Log Session — <strong>EXPORT CSV</strong></td><td>Open your full session log in Excel, Numbers, or Sheets</td></tr>
       <tr><td><strong>JSON Backup / Restore</strong></td><td>PLAY → Log Session</td><td>A complete, portable copy of your data you can re-import anytime</td></tr>
       <tr><td><strong>Backer Package (PDF)</strong></td><td>Staking summary</td><td>Per-backer settlement statements for sold action</td></tr>
@@ -2201,56 +2205,56 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261225d"></script>
-<script src="./js/data/multi-day.js?v=20261225d"></script>
-<script src="./js/data/backup-format.js?v=20261225d"></script>
-<script src="./js/data/privacy.js?v=20261225d"></script>
-<script src="./js/data/markers.js?v=20261225d"></script>
-<script src="./js/data/inbox.js?v=20261225d"></script>
-<script src="./js/data/stack-log.js?v=20261225d"></script>
-<script src="./js/data/journey.js?v=20261225d"></script>
-<script src="./js/data/slate.js?v=20261225d"></script>
-<script src="./js/data/trueroi.js?v=20261225d"></script>
-<script src="./js/data/poster.js?v=20261225d"></script>
-<script src="./js/data/merge.js?v=20261225d"></script>
-<script src="./js/data/config-runtime.js?v=20261225d"></script>
-<script src="./js/data/ai-proxy.js?v=20261225d"></script>
-<script src="./js/features/active-session.js?v=20261225d"></script>
-<script src="./js/features/demo-mode.js?v=20261225d"></script>
-<script src="./js/data/pushfold.js?v=20261225d"></script>
-<script src="./js/data/stats.js?v=20261225d"></script>
-<script src="./js/data/drills.js?v=20261225d"></script>
-<script src="./js/data/planning.js?v=20261225d"></script>
-<script src="./js/data/live-clock.js?v=20261225d"></script>
-<script src="./js/data/player-planning.js?v=20261225d"></script>
-<script src="./js/features/reentry-guard.js?v=20261225d"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261225d"></script>
-<script src="./js/features/live-clock.js?v=20261225d"></script>
-<script src="./js/features/table-mode.js?v=20261225d"></script>
-<script src="./js/features/practice-drills.js?v=20261225d"></script>
-<script src="./js/features/demo-tour.js?v=20261225d"></script>
-<script src="./js/data/icm.js?v=20261225d"></script>
-<script src="./js/features/calculator.js?v=20261225d"></script>
-<script src="./js/features/staking.js?v=20261225d"></script>
-<script src="./js/features/package-report.js?v=20261225d"></script>
-<script src="./js/features/review.js?v=20261225d"></script>
-<script src="./js/features/calendar.js?v=20261225d"></script>
-<script src="./js/features/slate-optimizer.js?v=20261225d"></script>
-<script src="./js/features/study-loop.js?v=20261225d"></script>
-<script src="./js/features/strategy.js?v=20261225d"></script>
-<script src="./js/features/hands.js?v=20261225d"></script>
-<script src="./js/features/live-markers.js?v=20261225d"></script>
-<script src="./js/features/review-inbox.js?v=20261225d"></script>
-<script src="./js/features/trips.js?v=20261225d"></script>
-<script src="./js/features/poster-import.js?v=20261225d"></script>
-<script src="./js/features/treasury.js?v=20261225d"></script>
-<script src="./js/features/bankroll-chart.js?v=20261225d"></script>
-<script src="./js/features/library.js?v=20261225d"></script>
-<script src="./js/features/push.js?v=20261225d"></script>
-<script src="./js/features/onboarding.js?v=20261225d"></script>
-<script src="./js/features/daily-drill.js?v=20261225d"></script>
-<script src="./js/features/today-glance.js?v=20261225d"></script>
-<script src="./js/features/multi-day.js?v=20261225d"></script>
+<script src="./js/data/util.js?v=20261225e"></script>
+<script src="./js/data/multi-day.js?v=20261225e"></script>
+<script src="./js/data/backup-format.js?v=20261225e"></script>
+<script src="./js/data/privacy.js?v=20261225e"></script>
+<script src="./js/data/markers.js?v=20261225e"></script>
+<script src="./js/data/inbox.js?v=20261225e"></script>
+<script src="./js/data/stack-log.js?v=20261225e"></script>
+<script src="./js/data/journey.js?v=20261225e"></script>
+<script src="./js/data/slate.js?v=20261225e"></script>
+<script src="./js/data/trueroi.js?v=20261225e"></script>
+<script src="./js/data/poster.js?v=20261225e"></script>
+<script src="./js/data/merge.js?v=20261225e"></script>
+<script src="./js/data/config-runtime.js?v=20261225e"></script>
+<script src="./js/data/ai-proxy.js?v=20261225e"></script>
+<script src="./js/features/active-session.js?v=20261225e"></script>
+<script src="./js/features/demo-mode.js?v=20261225e"></script>
+<script src="./js/data/pushfold.js?v=20261225e"></script>
+<script src="./js/data/stats.js?v=20261225e"></script>
+<script src="./js/data/drills.js?v=20261225e"></script>
+<script src="./js/data/planning.js?v=20261225e"></script>
+<script src="./js/data/live-clock.js?v=20261225e"></script>
+<script src="./js/data/player-planning.js?v=20261225e"></script>
+<script src="./js/features/reentry-guard.js?v=20261225e"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261225e"></script>
+<script src="./js/features/live-clock.js?v=20261225e"></script>
+<script src="./js/features/table-mode.js?v=20261225e"></script>
+<script src="./js/features/practice-drills.js?v=20261225e"></script>
+<script src="./js/features/demo-tour.js?v=20261225e"></script>
+<script src="./js/data/icm.js?v=20261225e"></script>
+<script src="./js/features/calculator.js?v=20261225e"></script>
+<script src="./js/features/staking.js?v=20261225e"></script>
+<script src="./js/features/package-report.js?v=20261225e"></script>
+<script src="./js/features/review.js?v=20261225e"></script>
+<script src="./js/features/calendar.js?v=20261225e"></script>
+<script src="./js/features/slate-optimizer.js?v=20261225e"></script>
+<script src="./js/features/study-loop.js?v=20261225e"></script>
+<script src="./js/features/strategy.js?v=20261225e"></script>
+<script src="./js/features/hands.js?v=20261225e"></script>
+<script src="./js/features/live-markers.js?v=20261225e"></script>
+<script src="./js/features/review-inbox.js?v=20261225e"></script>
+<script src="./js/features/trips.js?v=20261225e"></script>
+<script src="./js/features/poster-import.js?v=20261225e"></script>
+<script src="./js/features/treasury.js?v=20261225e"></script>
+<script src="./js/features/bankroll-chart.js?v=20261225e"></script>
+<script src="./js/features/library.js?v=20261225e"></script>
+<script src="./js/features/push.js?v=20261225e"></script>
+<script src="./js/features/onboarding.js?v=20261225e"></script>
+<script src="./js/features/daily-drill.js?v=20261225e"></script>
+<script src="./js/features/today-glance.js?v=20261225e"></script>
+<script src="./js/features/multi-day.js?v=20261225e"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2453,11 +2457,10 @@ function switchTab(id) {
   var pg = document.getElementById('page-'+id);
   if (pg) pg.classList.add('active');
   // Highlight the matching subtab in whichever group is currently visible
-  document.querySelectorAll('.subtab').forEach(function(t){
-    t.classList.toggle('active', t.getAttribute('data-page')===id);
-  });
-  document.querySelectorAll('.mob-subtab').forEach(function(t){
-    t.classList.toggle('active', t.getAttribute('data-page')===id);
+  document.querySelectorAll('.subtab, .mob-subtab').forEach(function(t){
+    var active = t.dataset.page === id;
+    t.classList.toggle('active', active);
+    if (active) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
   });
   // Data refresh
   if (id==='dashboard') refreshDashboard();
@@ -3123,6 +3126,7 @@ function openModal(id) {
   if (box) { box.setAttribute('tabindex', '-1'); try { box.focus({ preventScroll: true }); } catch (e) {} }
 }
 function closeModal(id) {
+  if (id === 'modal-more') document.getElementById('mob-more').setAttribute('aria-expanded','false');
   var el = document.getElementById(id);
   if (el) el.classList.remove('open');
   var i = _modalStack.indexOf(id);
@@ -3241,9 +3245,13 @@ function switchGroup(group, page) {
   var gtab = document.getElementById('gtab-'+group);
   if (gtab) gtab.classList.add('active');
   // Mobile bottom nav highlights
-  document.querySelectorAll('.mobile-tab').forEach(function(t){ t.classList.remove('active'); });
-  var mobtab = document.getElementById('mob-'+group);
-  if (mobtab) mobtab.classList.add('active');
+  var destination = document.getElementById('mob-'+group);
+  var inMore = destination && destination.classList.contains('more-destination');
+  document.querySelectorAll('.mobile-tab, .more-destination').forEach(function(t){
+    var active = t === destination || (inMore && t.id === 'mob-more');
+    t.classList.toggle('active', active);
+    if (active) t.setAttribute('aria-current','true'); else t.removeAttribute('aria-current');
+  });
 
   if (group === 'home') {
     document.getElementById('subtab-bar').classList.remove('open');
@@ -3269,7 +3277,7 @@ function switchGroup(group, page) {
   if (stgrp) stgrp.classList.add('active');
 
   // Show mobile strip and activate this group's mob-subtabs
-  document.getElementById('mobile-subtab-strip').classList.add('open');
+  document.getElementById('mobile-subtab-strip').classList.toggle('open', group !== 'wallet');
   document.querySelectorAll('.mob-subtab-group').forEach(function(g){ g.classList.remove('active'); });
   var mstgrp = document.getElementById('mob-subtabs-'+group);
   if (mstgrp) mstgrp.classList.add('active');
@@ -3730,55 +3738,83 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </div>
 
 
-<!-- MOBILE BOTTOM NAV — 5 group tabs -->
-<div class="mobile-nav">
-  <button class="mobile-tab active" id="mob-home" onclick="switchGroup('home')">
-    <span class="mobile-tab-icon">♠</span>HOME
+<nav class="mobile-nav" aria-label="Main sections">
+  <button class="mobile-tab active" id="mob-home" aria-current="true" onclick="switchGroup('home')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/></svg>Home
   </button>
   <button class="mobile-tab" id="mob-plan" onclick="switchGroup('plan')">
-    <span class="mobile-tab-icon">📅</span>PLAN
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h2"/></svg>Plan
   </button>
   <button class="mobile-tab" id="mob-play" onclick="switchGroup('play')">
-    <span class="mobile-tab-icon">▶</span>PLAY
-  </button>
-  <button class="mobile-tab" id="mob-wallet" onclick="switchGroup('wallet')">
-    <span class="mobile-tab-icon">💼</span>WALLET
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4z" fill="currentColor"/></svg>Play
   </button>
   <button class="mobile-tab" id="mob-review" onclick="switchGroup('review')">
-    <span class="mobile-tab-icon">📊</span>REVIEW<span class="inbox-badge" style="display:none"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M8 15v-4m5 4V5m5 10V8"/></svg>Review<span class="inbox-badge" style="display:none"></span>
   </button>
-  <button class="mobile-tab" id="mob-improve" onclick="switchGroup('improve')">
-    <span class="mobile-tab-icon">🧠</span>IMPROVE
+  <button class="mobile-tab" id="mob-more" aria-haspopup="dialog" aria-controls="modal-more" aria-expanded="false" onclick="openModal('modal-more');this.setAttribute('aria-expanded','true')">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More
   </button>
-  <button class="mobile-tab" id="mob-help" onclick="switchGroup('help')">
-    <span class="mobile-tab-icon">❓</span>HELP
-  </button>
+</nav>
+<div class="modal-overlay" id="modal-more">
+  <div class="modal">
+    <div class="more-header">
+      <h2 class="modal-title">More</h2>
+      <button aria-label="Close More" onclick="closeModal('modal-more')">✕</button>
+    </div>
+    <button class="more-destination" id="mob-wallet" onclick="closeModal('modal-more');switchGroup('wallet')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8V4H5a2 2 0 0 0 0 4h16v12H5a2 2 0 0 1-2-2V6m18 6h-6v4h6"/></svg>
+      <span>Treasury<small>Bankroll, wallet and transfers</small></span>
+    </button>
+    <button class="more-destination" id="mob-improve" onclick="closeModal('modal-more');switchGroup('improve')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15"/></svg>
+      <span>Improve<small>Strategy, drills and opponents</small></span>
+    </button>
+    <button class="more-destination" id="mob-help" onclick="closeModal('modal-more');switchGroup('help')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 .8-1 2M12 17h.01"/></svg>
+      <span>Help<small>User guide and FAQs</small></span>
+    </button>
+    <div id="more-tools"></div>
+  </div>
 </div>
+<script>
+// Keep one copy of the report and install controls, including their availability.
+var phoneNav = window.matchMedia('(max-width:768px)');
+function placeNavTools() {
+  var tools = document.getElementById('nav-tools');
+  if (!phoneNav.matches && document.getElementById('modal-more').classList.contains('open')) closeModal('modal-more');
+  document.querySelector(phoneNav.matches ? '#more-tools' : '.nav-right').appendChild(tools);
+}
+document.getElementById('nav-tools').addEventListener('click', function(e) {
+  if (phoneNav.matches && e.target.closest('button')) closeModal('modal-more');
+}, true);
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.mob-subtab')) window.scrollTo(0,0);
+});
+phoneNav.addEventListener('change', placeNavTools);
+placeNavTools();
+</script>
 
 <!-- MOBILE SUB-TAB STRIP (fixed above bottom nav) -->
-<div class="mobile-subtab-strip" id="mobile-subtab-strip">
+<nav class="mobile-subtab-strip" id="mobile-subtab-strip" aria-label="Section pages">
   <div class="mob-subtab-group" id="mob-subtabs-plan">
-    <button class="mob-subtab" data-page="calendar" onclick="switchTab('calendar')">📅 Calendar</button>
-    <button class="mob-subtab" data-page="satellite" onclick="switchTab('satellite')">🛰 Satellites</button>
+    <button class="mob-subtab" data-page="calendar" onclick="switchTab('calendar')">Calendar</button>
+    <button class="mob-subtab" data-page="satellite" onclick="switchTab('satellite')">Satellites</button>
   </div>
   <div class="mob-subtab-group" id="mob-subtabs-play">
-    <button class="mob-subtab" data-page="sessions" onclick="switchTab('sessions')">♦ Log Session</button>
-    <button class="mob-subtab" data-page="hands" onclick="switchTab('hands')">🃏 Hands</button>
-    <button class="mob-subtab" data-page="calculator" onclick="switchTab('calculator')">🧮 Calc</button>
-  </div>
-  <div class="mob-subtab-group" id="mob-subtabs-wallet">
-    <button class="mob-subtab" data-page="wallet" onclick="switchTab('wallet')">💼 Treasury</button>
+    <button class="mob-subtab" data-page="sessions" onclick="switchTab('sessions')">Session</button>
+    <button class="mob-subtab" data-page="hands" onclick="switchTab('hands')">Hands</button>
+    <button class="mob-subtab" data-page="calculator" onclick="switchTab('calculator')">Calculator</button>
   </div>
   <div class="mob-subtab-group" id="mob-subtabs-review">
-    <button class="mob-subtab" data-page="history" onclick="switchTab('history')">♦ History</button>
-    <button class="mob-subtab" data-page="heatmap" onclick="switchTab('heatmap')">🔥 Heatmap</button>
-    <button class="mob-subtab" data-page="inbox" onclick="switchTab('inbox')">📥 Inbox <span class="inbox-badge" style="display:none"></span></button>
+    <button class="mob-subtab" data-page="inbox" onclick="switchTab('inbox')">Inbox</button>
+    <button class="mob-subtab" data-page="history" onclick="switchTab('history')">History</button>
+    <button class="mob-subtab" data-page="heatmap" onclick="switchTab('heatmap')">Heatmap</button>
   </div>
   <div class="mob-subtab-group" id="mob-subtabs-improve">
-    <button class="mob-subtab" data-page="strategy" onclick="switchTab('strategy')">♥ Strategy</button>
-    <button class="mob-subtab" data-page="opponents" onclick="switchTab('opponents')">👤 Opponents</button>
+    <button class="mob-subtab" data-page="strategy" onclick="switchTab('strategy')">Strategy</button>
+    <button class="mob-subtab" data-page="opponents" onclick="switchTab('opponents')">Opponents</button>
   </div>
-</div>
+</nav>
 
 <!-- ONBOARDING OVERLAY -->
 <div class="onboarding-overlay" id="onboarding-overlay" style="display:none" onclick="onboardingOverlayClick(event)">
