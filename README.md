@@ -128,6 +128,14 @@ stay in memory; leaving the demo restores cached real data, drill progress and a
   stack, level duration and break cadence. The clock can start, pause and resume; **Next level**
   advances manually. Stack converts to BB; break reminders appear in-app while open. Clock
   settings and paused/running state restore with the local active draft after reload.
+- **Table Mode** (on the session card) is the same session as a full-screen, large-type view: level clock,
+  stack in BB, hand markers and the **stack history**. `js/features/table-mode.js` only changes the text of
+  fixed elements in `#modal-table`, so a sync or a clock tick can't interrupt typing or a tap.
+- Every stack typed there or in the clock panel becomes an entry `{at, elapsedMs, chips, bigBlind, level,
+  bullet}` in `stackLog` (`js/data/stack-log.js` has the rules). It lives on the local draft, is saved on the
+  finished session, and for a multi-day tournament on each day's segment (`tournament.segments[].stackLog`,
+  synced). `js/data/journey.js` joins it with hand markers for the Session Journey chart. A re-entry or new
+  flight starts a new line. Once a result is logged, its entries can't be edited in the app.
 - The active draft also keeps everything typed on the session form (prize, bounties, position, field, hours,
   notes, staking, trip) until **LOG SESSION** or **CLEAR**. A result typed without a running session is not kept.
 - The session form refuses negative money or hours, and a finish position above the field size
@@ -193,7 +201,7 @@ preview and review, variable costs, Privacy Mode, reload and demo isolation on d
 Suites: `smoke` (boot, calculator, sessions, bankroll check, restore + undo), `signin` (the gate; the
 Google button is on the first screen at ten window sizes), `active-session` (start, timer, check-in,
 bullets, capture a hand and a villain, log the result), `save-reload` (nothing vanishes on reload or on
-a new device), `navigation` (what comes first on Home, Calendar and Strategy; Back and Forward through sections, pop-ups, Help and a reload), `reliability` (weak wifi, a refresh mid-session, LOG TIMER, impossible numbers), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
+a new device), `navigation` (what comes first on Home, Calendar and Strategy; Back and Forward through sections, pop-ups, Help and a reload), `table-mode` (the full-screen session view and stack history, through to the review chart, single and multi-day), `reliability` (weak wifi, a refresh mid-session, LOG TIMER, impossible numbers), `backup-restore` (newer / foreign / damaged files), `light-contrast` (every page passes
 4.5:1 text contrast in light mode, desktop and phone), `calendar-bars` (readable full-name event bars, seven equal
 columns at desktop / laptop / phone widths), `privacy` (with Privacy Mode on, every page, pop-up, chart and
 tooltip is swept for a readable amount), `live-markers` (the six one-tap buttons, finish-later, tag filters,
@@ -287,9 +295,9 @@ Review later). A tap saves a normal hand record (`js/data/markers.js` builds it)
 `marker: {kind, at, elapsedMs?, stack?, level?}`, `tags: [kind]`, `needsDetails: true` and `result: ""`
 ("not sure yet"), held against the running session with `pendingSessionKey` like any hand captured
 mid-session. Saving the hand form clears `needsDetails`. The marker kinds are the hand `tags` (leak tags):
-Hand History filters by them and by "needs details", and any hand can be tagged. The app has no blind
-clock, so stack and level are two optional boxes that are stamped on each tap. Tag ids are stored on
-hands, so never rename or reuse one.
+Hand History filters by them and by "needs details", and any hand can be tagged. Stack and level are two
+optional boxes that are stamped on each tap; the blind clock and Table Mode fill them in. Tag ids are
+stored on hands, so never rename or reuse one.
 
 ### Privacy Mode
 

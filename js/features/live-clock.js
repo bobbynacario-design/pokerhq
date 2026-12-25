@@ -12,16 +12,49 @@ function ensureLiveClock(){
 function setLiveClockField(key,value){
   var c=ensureLiveClock();if(!c)return;var n=Number(value),min=key==='chips'?0:1;
   if(!isFinite(n)||n<min){renderActiveSessionSurface();return;}
-  c=PokerHQLiveClock.settle(c,Date.now());c[key]=n;c.configured=true;
+  c=PokerHQLiveClock.settle(c,Date.now());c.configured=true;
+  if(key==='left')c.remaining=n*60000;else c[key]=n;   // 'left' matches the room's clock without changing the level length
   if(key==='minutes')c.remaining=n*60000;
   if(key==='breakMinutes')c.nextBreak=c.played+n*60000;
+  if(key==='bigBlind'||key==='level')c.blindLevel=c.level;
   _activeSessionDraft.liveClock=c;
+  noteStackChange(key);
   // Keep the form in place so Tab and taps can move naturally to the next field.
   saveScopedUiJson(ACTIVE_SESSION_DRAFT_STORAGE_KEY,_activeSessionDraft);updateLiveClockDisplay();
 }
 function toggleLiveClock(){var c=ensureLiveClock();if(!c)return;c=PokerHQLiveClock.settle(c,Date.now());c.running=!c.running;c.configured=true;c.started=true;_activeSessionDraft.liveClock=c;persistActiveSessionDraft();}
-function nextLiveLevel(){var c=ensureLiveClock();if(!c)return;c=PokerHQLiveClock.settle(c,Date.now());c.level++;c.remaining=c.minutes*60000;c.configured=true;_activeSessionDraft.liveClock=c;persistActiveSessionDraft();}
+function nextLiveLevel(){var c=ensureLiveClock();if(!c)return;c=PokerHQLiveClock.settle(c,Date.now());if(c.bigBlind>0&&!c.blindLevel)c.blindLevel=c.level;c.level++;c.remaining=c.minutes*60000;c.configured=true;_activeSessionDraft.liveClock=c;setMarkerLevel();persistActiveSessionDraft();}
 function acknowledgeLiveBreak(){var c=ensureLiveClock();if(!c)return;c=PokerHQLiveClock.settle(c,Date.now());c.nextBreak=c.played+c.breakMinutes*60000;_activeSessionDraft.liveClock=c;persistActiveSessionDraft();}
+// After "next level" the big blind is still the last level's until the player enters the new one.
+function liveBlindIsOld(c){return !!c&&c.bigBlind>0&&!!c.blindLevel&&c.blindLevel!==c.level;}
+// The clock's stack, blind and level feed the stack history and the two boxes stamped on hand markers.
+function noteStackChange(key){
+  var d=_activeSessionDraft,c=d.liveClock,now=Date.now(),S=PokerHQStackLog;
+  if(key==='chips')setStackLog(S.record(d.stackLog,{now:now,elapsedMs:liveElapsedMs(),chips:c.chips,bigBlind:c.bigBlind,oldBlind:liveBlindIsOld(c),level:c.level,bullet:d.bullets||1}));
+  else if(key==='bigBlind')setStackLog(S.setBlind(d.stackLog,c.bigBlind,c.level,now));
+  else if(key==='level')setStackLog(S.setLevel(d.stackLog,c.level,now));
+  else return;
+  if(key!=='chips')setMarkerLevel();
+  if(c.chips>0&&c.bigBlind>0)setLiveMarkerContext('stack',String(PokerHQLiveClock.snapshot(c,now).bb));
+}
+function setMarkerLevel(){var c=_activeSessionDraft.liveClock;setLiveMarkerContext('level','L'+c.level+(c.bigBlind>0&&!liveBlindIsOld(c)?' BB '+c.bigBlind.toLocaleString():''));}
+// The tournament day keeps its own copy, so the history follows it to another device and into the result.
+function setStackLog(log){
+  if(!log.length&&!_activeSessionDraft.stackLog)return;
+  _activeSessionDraft.stackLog=log;
+  if(typeof saveMultiDayStack==='function')saveMultiDayStack(log);
+}
+// For undo: everything a stack, blind or level change touches.
+function liveClockState(){var d=_activeSessionDraft;return JSON.parse(JSON.stringify({key:d.key,liveClock:d.liveClock||null,stackLog:d.stackLog||[],liveStack:d.liveStack||'',liveLevel:d.liveLevel||''}));}
+function restoreLiveClockState(state){
+  var d=_activeSessionDraft;if(!d||d.key!==state.key)return;
+  var c=d.liveClock,was=state.liveClock||{level:1,chips:0,bigBlind:0};
+  // Undoing a new level brings its clock back. Undoing a number leaves a clock paused or started since alone.
+  if(c&&c.level!==was.level&&state.liveClock)d.liveClock=was;
+  else if(c){c.chips=was.chips;c.bigBlind=was.bigBlind;c.blindLevel=was.blindLevel;}
+  d.liveStack=state.liveStack;d.liveLevel=state.liveLevel;setStackLog(state.stackLog);
+  persistActiveSessionDraft();
+}
 function updateLiveClockDisplay(){
   var c=_activeSessionDraft&&_activeSessionDraft.liveClock,s=PokerHQLiveClock.snapshot(c,Date.now());
   document.querySelectorAll('#live-level-time').forEach(function(el){var sec=Math.ceil(s.remaining/1000);el.textContent=c?'Level '+c.level+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(s.levelDue?' · Level complete':''):'Clock ready';});

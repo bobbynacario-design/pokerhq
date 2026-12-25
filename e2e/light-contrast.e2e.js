@@ -136,6 +136,16 @@ async function audit(viewport) {
   await scan('calendar batch confirmation', () => { previewCalendarBatch();document.querySelector('#cleanup-body .cleanup-pairs').open=true; });
   await scan('practice drill and progress', () => { closeModal('modal-calendar-cleanup');openPracticeFromHand(hands[0].id);savePracticeDraft(); });
   await scan('blind clock and BB', () => { replaceActiveSessionDraft({date:todayLocal(),name:'Live controls'});setLiveClockField('bigBlind',400);setLiveClockField('chips',20000);switchGroup('play','sessions');renderActiveSessionSurface(); });
+  await scan('table mode', () => {
+    setLiveClockField('chips', 24000); document.querySelector('.page.active .tm-open').click();
+    [[50, 30000, 400, 1], [20, 18000, 400, 1], [5, 30000, 600, 2]].forEach(([ago, chips, bigBlind, bullet], i) => { _activeSessionDraft.stackLog[i] = { at: Date.now() - ago * 60000, elapsedMs: (60 - ago) * 60000, chips, bigBlind, level: 1, bullet }; });
+    Object.assign(_activeSessionDraft.liveClock, { level: 2, blindLevel: 1, started: true, remaining: 0, nextBreak: 1, played: 5 }); addLiveMarker('icm'); hideUndoToast();
+    document.querySelectorAll('#modal-table details').forEach((el) => { el.open = true; });
+  });
+  await scan('table mode number box', () => { tmEdit('chips'); tmSaveEdit(); });
+  await scan('table mode without a stack', () => { closeTableMode(); replaceActiveSessionDraft({date:todayLocal(),name:'Empty'}); openTableMode(); });
+  await scan('session review with a stack chart', () => { closeTableMode(); switchGroup('review','sessions'); sessions[0].stackLog = [{at:1,elapsedMs:0,chips:20000,bigBlind:200,level:1,bullet:1},{at:2,elapsedMs:5400000,chips:9000,bigBlind:300,level:4,bullet:1}]; viewSessionDetail(sessions[0].id); document.querySelector('#sd-body .sc-list').open = true; });
+  await page.evaluate(() => { closeModal('modal-session-detail'); hands.shift(); });
   await scan('re-entry guard and budget review', () => { replaceActiveSessionDraft({date:todayLocal(),name:'Guard controls',buyin:3000,reentryGuard:{cap:4000,protect:1500}});switchGroup('play','sessions');updateBulletCount(1);document.querySelector('#play-active-session-wrap .reentry-settings').open=true; });
   await scan('guided demo tour', () => { switchGroup('home');startDemoTour(); });
   await page.evaluate(() => closeDemoTour());

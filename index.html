@@ -13,8 +13,8 @@
 <title>PokerHQ — Tournament Intelligence</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261225b"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261225b">
+<script type="module" src="./js/app.js?v=20261225c"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261225c">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -1405,6 +1405,14 @@
     <li><span class="al-num">3</span><div><strong>Set your readiness</strong> with one tap — ROUGH / STEADY / SHARP fills focus, energy, sleep, and food in one move, or rate each 1–10 yourself.</div></li>
     <li><span class="al-num">4</span><div><strong>Track re-entries</strong> with the bullet counter each time you fire again.</div></li>
   </ol>
+  <h3>At the table: Table Mode</h3>
+  <p><strong>TABLE MODE</strong> on the session card fills the screen with what you need between hands, in large type: the level clock, your stack in big blinds and the six hand markers.</p>
+  <ol class="action-list">
+    <li><span class="al-num">1</span><div><strong>Add your stack</strong>, then the big blind. For 52,500 you can type 52.5 and tap <strong>×1,000</strong>. Tap <strong>UPDATE STACK</strong> on breaks or after a big pot. Each update is saved with the time, blind and level.</div></li>
+    <li><span class="al-num">2</span><div><strong>Match the room's clock</strong> with the level number and the minutes left, then <strong>START LEVEL</strong>. <strong>NEXT LEVEL</strong> asks for the new big blind.</div></li>
+    <li><span class="al-num">3</span><div><strong>Watch the stack history</strong> build into a chart. Two numbers typed within a minute count as one update, so a typo is easy to correct. <strong>REMOVE</strong> takes out a wrong entry.</div></li>
+    <li><span class="al-num">4</span><div><strong>LOG RESULT</strong> (or <strong>SAVE DAY</strong> in a multi-day tournament) when you finish. The chart stays with the session as its <strong>Session Journey</strong> in History.</div></li>
+  </ol>
   <div class="callout tip">
     <span class="callout-icon">🧠</span>
     <div class="callout-body">
@@ -1418,7 +1426,7 @@
   <p>The best time to record a hand is while it's fresh. Capture it during the session and it links to this run automatically.</p>
   <h3>5.0 — In the middle of a hand? Tap a marker</h3>
   <p class="help-note">Everything you mark, plus sessions still waiting for a debrief, lessons due for a re-read, stale villain notes and saved drills, lands in <strong>REVIEW → 📥 Inbox</strong>. <strong>Review</strong> opens it, <strong>Mark resolved</strong> clears it.</p>
-  <p>Too busy to type? The active session has six big buttons: <strong>💰 Big pot</strong>, <strong>⚖️ ICM spot</strong>, <strong>👁 Opponent read</strong>, <strong>🤔 Uncertain decision</strong>, <strong>🔥 Tilt</strong> and <strong>🔖 Review later</strong>. One tap saves the moment to Hand History with how far into the session it was (and your stack and blind level if you typed them in the two small boxes). The hand is marked <strong>needs details</strong>: after the hand, tap <strong>FINISH</strong> and add what happened. Each marker is also a <strong>tag</strong> on the hand, so Hand History can show you how often big pots, tilt or uncertain decisions come up, and you can add the same tags to any hand you log yourself.</p>
+  <p>Too busy to type? The active session has six big buttons: <strong>💰 Big pot</strong>, <strong>⚖️ ICM spot</strong>, <strong>👁 Opponent read</strong>, <strong>🤔 Uncertain decision</strong>, <strong>🔥 Tilt</strong> and <strong>🔖 Review later</strong>. One tap saves the moment to Hand History with how far into the session it was (and your stack and blind level, from Table Mode or the two small boxes). The hand is marked <strong>needs details</strong>: after the hand, tap <strong>FINISH</strong> and add what happened. Each marker is also a <strong>tag</strong> on the hand, so Hand History can show you how often big pots, tilt or uncertain decisions come up, and you can add the same tags to any hand you log yourself.</p>
   <h3>5.1 — Log a hand by hand</h3>
   <ol class="action-list">
     <li><span class="al-num">1</span><div>From the active session, click <strong>CAPTURE HAND</strong> (or go to <strong>PLAY → 🃏 Hands → + LOG HAND</strong>).</div></li>
@@ -1976,6 +1984,62 @@
 <!-- ════════════════════ MODALS ════════════════════ -->
 
 
+<!-- Table Mode: first of the pop-ups, so the hand form and check-in open on top of it. Its text is filled by js/features/table-mode.js. -->
+<div class="modal-overlay tm-overlay" id="modal-table">
+  <div class="modal tm">
+    <div class="tm-top">
+      <div class="tm-id"><h2 class="modal-title" id="tm-name">Table Mode</h2><div class="tm-note" id="tm-played"></div></div>
+      <button type="button" class="tm-btn" id="tm-timer" onclick="tmToggleTimer()">START</button>
+      <button type="button" class="tm-btn" onclick="closeTableMode()">CLOSE</button>
+    </div>
+    <form class="tm-panel tm-editor" id="tm-editor" hidden onsubmit="event.preventDefault();tmSaveEdit()">
+      <label class="tm-label" id="tm-edit-label" for="tm-edit-value"></label>
+      <div class="tm-edit-row"><input class="form-input" id="tm-edit-value" type="text" inputmode="decimal" autocomplete="off" maxlength="20" aria-describedby="tm-edit-hint tm-edit-error"><button type="button" class="tm-btn" onclick="tmTimesThousand()">×1,000</button></div>
+      <div class="tm-note" id="tm-edit-hint"></div>
+      <div class="tm-error" id="tm-edit-error" role="alert"></div>
+      <div class="tm-actions"><button type="submit" class="tm-btn primary">SAVE</button><button type="button" class="tm-btn" onclick="tmCloseEditor()">CANCEL</button></div>
+    </form>
+    <div class="tm-panel tm-break" id="tm-break" hidden role="status"><span>Break reminder. Take a reset when the room allows.</span><button type="button" class="tm-btn" onclick="acknowledgeLiveBreak()">BREAK TAKEN</button></div>
+    <div class="tm-main">
+      <section class="tm-panel" id="tm-level-panel" aria-label="Level clock">
+        <div class="tm-label" id="tm-level"></div>
+        <div class="tm-big" id="tm-clock" role="timer"></div>
+        <div class="tm-note" id="tm-level-note"></div>
+        <button type="button" class="tm-btn tm-wide" id="tm-blind" onclick="tmEdit('bigBlind')"></button>
+        <div class="tm-note tm-warn" id="tm-blind-note"></div>
+        <div class="tm-actions"><button type="button" class="tm-btn" id="tm-clock-toggle" onclick="toggleLiveClock()"></button><button type="button" class="tm-btn" onclick="tmNextLevel()">NEXT LEVEL</button></div>
+      </section>
+      <section class="tm-panel" aria-label="Your stack">
+        <div class="tm-label">Your stack</div>
+        <div class="tm-big" id="tm-stack"></div>
+        <div class="tm-note" id="tm-stack-sub"></div>
+        <div class="tm-trend" id="tm-trend"></div>
+        <button type="button" class="tm-btn primary tm-wide" id="tm-chips-btn" onclick="tmEdit('chips')"></button>
+      </section>
+      <section class="tm-panel tm-span" aria-label="Mark this hand">
+        <div class="tm-label">Mark this hand</div>
+        <div class="lm-grid" id="tm-markers"></div>
+        <div class="tm-note" id="tm-marked"></div>
+      </section>
+      <section class="tm-panel tm-span" id="tm-history" aria-label="Stack history" hidden>
+        <div class="tm-label">Stack history</div>
+        <div id="tm-chart"></div>
+        <details id="tm-list-wrap"><summary id="tm-list-title"></summary><ul class="tm-list" id="tm-list"></ul></details>
+      </section>
+      <details class="tm-panel tm-span">
+        <summary>Match the room’s clock</summary>
+        <div class="tm-fields">
+          <label>Level<input class="form-input" id="tm-set-level" type="number" inputmode="numeric" min="1" onchange="tmSetField('level',this)"></label>
+          <label>Minutes left in this level<input class="form-input" id="tm-set-left" type="number" inputmode="numeric" min="1" placeholder="e.g. 12" onchange="tmSetField('left',this)"></label>
+          <label>Minutes in each level<input class="form-input" id="tm-set-minutes" type="number" inputmode="numeric" min="1" onchange="tmSetField('minutes',this)"></label>
+          <label>Break reminder every (min)<input class="form-input" id="tm-set-breakMinutes" type="number" inputmode="numeric" min="1" onchange="tmSetField('breakMinutes',this)"></label>
+        </div>
+      </details>
+    </div>
+    <div class="tm-actions"><button type="button" class="tm-btn" onclick="openHandModalForActiveSession()">CAPTURE HAND</button><button type="button" class="tm-btn" id="tm-finish" onclick="tmFinish()"></button></div>
+  </div>
+</div>
+
 <!-- Tournament Modal -->
 <div class="modal-overlay" id="modal-tourney">
   <div class="modal">
@@ -2136,54 +2200,56 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261225b"></script>
-<script src="./js/data/multi-day.js?v=20261225b"></script>
-<script src="./js/data/backup-format.js?v=20261225b"></script>
-<script src="./js/data/privacy.js?v=20261225b"></script>
-<script src="./js/data/markers.js?v=20261225b"></script>
-<script src="./js/data/inbox.js?v=20261225b"></script>
-<script src="./js/data/journey.js?v=20261225b"></script>
-<script src="./js/data/slate.js?v=20261225b"></script>
-<script src="./js/data/trueroi.js?v=20261225b"></script>
-<script src="./js/data/poster.js?v=20261225b"></script>
-<script src="./js/data/merge.js?v=20261225b"></script>
-<script src="./js/data/config-runtime.js?v=20261225b"></script>
-<script src="./js/data/ai-proxy.js?v=20261225b"></script>
-<script src="./js/features/active-session.js?v=20261225b"></script>
-<script src="./js/features/demo-mode.js?v=20261225b"></script>
-<script src="./js/data/pushfold.js?v=20261225b"></script>
-<script src="./js/data/stats.js?v=20261225b"></script>
-<script src="./js/data/drills.js?v=20261225b"></script>
-<script src="./js/data/planning.js?v=20261225b"></script>
-<script src="./js/data/live-clock.js?v=20261225b"></script>
-<script src="./js/data/player-planning.js?v=20261225b"></script>
-<script src="./js/features/reentry-guard.js?v=20261225b"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261225b"></script>
-<script src="./js/features/live-clock.js?v=20261225b"></script>
-<script src="./js/features/practice-drills.js?v=20261225b"></script>
-<script src="./js/features/demo-tour.js?v=20261225b"></script>
-<script src="./js/data/icm.js?v=20261225b"></script>
-<script src="./js/features/calculator.js?v=20261225b"></script>
-<script src="./js/features/staking.js?v=20261225b"></script>
-<script src="./js/features/package-report.js?v=20261225b"></script>
-<script src="./js/features/review.js?v=20261225b"></script>
-<script src="./js/features/calendar.js?v=20261225b"></script>
-<script src="./js/features/slate-optimizer.js?v=20261225b"></script>
-<script src="./js/features/study-loop.js?v=20261225b"></script>
-<script src="./js/features/strategy.js?v=20261225b"></script>
-<script src="./js/features/hands.js?v=20261225b"></script>
-<script src="./js/features/live-markers.js?v=20261225b"></script>
-<script src="./js/features/review-inbox.js?v=20261225b"></script>
-<script src="./js/features/trips.js?v=20261225b"></script>
-<script src="./js/features/poster-import.js?v=20261225b"></script>
-<script src="./js/features/treasury.js?v=20261225b"></script>
-<script src="./js/features/bankroll-chart.js?v=20261225b"></script>
-<script src="./js/features/library.js?v=20261225b"></script>
-<script src="./js/features/push.js?v=20261225b"></script>
-<script src="./js/features/onboarding.js?v=20261225b"></script>
-<script src="./js/features/daily-drill.js?v=20261225b"></script>
-<script src="./js/features/today-glance.js?v=20261225b"></script>
-<script src="./js/features/multi-day.js?v=20261225b"></script>
+<script src="./js/data/util.js?v=20261225c"></script>
+<script src="./js/data/multi-day.js?v=20261225c"></script>
+<script src="./js/data/backup-format.js?v=20261225c"></script>
+<script src="./js/data/privacy.js?v=20261225c"></script>
+<script src="./js/data/markers.js?v=20261225c"></script>
+<script src="./js/data/inbox.js?v=20261225c"></script>
+<script src="./js/data/stack-log.js?v=20261225c"></script>
+<script src="./js/data/journey.js?v=20261225c"></script>
+<script src="./js/data/slate.js?v=20261225c"></script>
+<script src="./js/data/trueroi.js?v=20261225c"></script>
+<script src="./js/data/poster.js?v=20261225c"></script>
+<script src="./js/data/merge.js?v=20261225c"></script>
+<script src="./js/data/config-runtime.js?v=20261225c"></script>
+<script src="./js/data/ai-proxy.js?v=20261225c"></script>
+<script src="./js/features/active-session.js?v=20261225c"></script>
+<script src="./js/features/demo-mode.js?v=20261225c"></script>
+<script src="./js/data/pushfold.js?v=20261225c"></script>
+<script src="./js/data/stats.js?v=20261225c"></script>
+<script src="./js/data/drills.js?v=20261225c"></script>
+<script src="./js/data/planning.js?v=20261225c"></script>
+<script src="./js/data/live-clock.js?v=20261225c"></script>
+<script src="./js/data/player-planning.js?v=20261225c"></script>
+<script src="./js/features/reentry-guard.js?v=20261225c"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261225c"></script>
+<script src="./js/features/live-clock.js?v=20261225c"></script>
+<script src="./js/features/table-mode.js?v=20261225c"></script>
+<script src="./js/features/practice-drills.js?v=20261225c"></script>
+<script src="./js/features/demo-tour.js?v=20261225c"></script>
+<script src="./js/data/icm.js?v=20261225c"></script>
+<script src="./js/features/calculator.js?v=20261225c"></script>
+<script src="./js/features/staking.js?v=20261225c"></script>
+<script src="./js/features/package-report.js?v=20261225c"></script>
+<script src="./js/features/review.js?v=20261225c"></script>
+<script src="./js/features/calendar.js?v=20261225c"></script>
+<script src="./js/features/slate-optimizer.js?v=20261225c"></script>
+<script src="./js/features/study-loop.js?v=20261225c"></script>
+<script src="./js/features/strategy.js?v=20261225c"></script>
+<script src="./js/features/hands.js?v=20261225c"></script>
+<script src="./js/features/live-markers.js?v=20261225c"></script>
+<script src="./js/features/review-inbox.js?v=20261225c"></script>
+<script src="./js/features/trips.js?v=20261225c"></script>
+<script src="./js/features/poster-import.js?v=20261225c"></script>
+<script src="./js/features/treasury.js?v=20261225c"></script>
+<script src="./js/features/bankroll-chart.js?v=20261225c"></script>
+<script src="./js/features/library.js?v=20261225c"></script>
+<script src="./js/features/push.js?v=20261225c"></script>
+<script src="./js/features/onboarding.js?v=20261225c"></script>
+<script src="./js/features/daily-drill.js?v=20261225c"></script>
+<script src="./js/features/today-glance.js?v=20261225c"></script>
+<script src="./js/features/multi-day.js?v=20261225c"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2770,6 +2836,8 @@ function addSession() {
   }
   if (_activeSessionDraft && _activeSessionDraft.tourneyId != null) s.tourneyId = _activeSessionDraft.tourneyId;
   if (typeof decorateMultiDaySession === 'function') decorateMultiDaySession(s);
+  // The stack history goes with the result. A multi-day tournament already holds one for each day.
+  if (!s.tournament && _activeSessionDraft && _activeSessionDraft.stackLog && _activeSessionDraft.stackLog.length) s.stackLog = _activeSessionDraft.stackLog;
   var newApplied = applySessionToBankroll(bankroll.amount, 0, s.pnl);
   s.bankrollApplied = newApplied.applied;
   window.sessions.unshift(s); sessions = window.sessions;
@@ -3030,7 +3098,8 @@ var _modalOpeners = {};  // modal id -> element that had focus when it opened
 // A modal holding something live must be shut down properly when dismissed:
 // without this, tapping outside the voice modal left the microphone recording.
 var MODAL_DISMISS_HOOKS = {
-  'modal-voice': function() { if (typeof clearVoiceModal === 'function') clearVoiceModal(); }
+  'modal-voice': function() { if (typeof clearVoiceModal === 'function') clearVoiceModal(); },
+  'modal-table': function() { tableModeClosed(); }
 };
 function openModal(id) {
   var el = document.getElementById(id);

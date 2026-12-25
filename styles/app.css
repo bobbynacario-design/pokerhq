@@ -1749,3 +1749,70 @@ body.light .view-btn.active,body.light .cal-venue-select.active{color:var(--gold
   .session-form-actions{position:sticky;bottom:calc(104px + env(safe-area-inset-bottom));z-index:10;background:var(--bg2);padding:.75rem 0;margin-bottom:0;border-top:1px solid var(--rim2)}
   .session-form-actions .primary{flex:1}
 }
+/* -- TABLE MODE: the running session, full screen, readable at arm's length -- */
+.tm-open{display:flex;flex-direction:column;align-items:center;gap:.15rem;width:100%;min-height:56px;justify-content:center;margin-top:1rem;font-size:14px}
+.tm-open span{font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none}
+.tm-overlay{background:var(--bg)}
+.modal.tm{width:100%;height:100%;max-height:none;border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;gap:.7rem;overscroll-behavior:contain;padding:calc(.8rem + env(safe-area-inset-top)) max(.8rem,calc((100% - 900px)/2)) calc(.8rem + env(safe-area-inset-bottom))}
+body.light .modal.tm{background:var(--bg)}
+.tm>*{flex-shrink:0}
+.tm [hidden]{display:none!important}
+.tm:focus{outline:none}
+.tm-top{display:flex;align-items:center;gap:.5rem}
+.tm-id{flex:1;min-width:0}
+.tm-id .modal-title{margin:0;font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-main>section{container-type:inline-size}
+.tm-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.tm-span{grid-column:1/-1}
+.tm-panel{background:var(--bg2);border:1px solid var(--rim2);border-radius:14px;padding:.75rem;min-width:0}
+.tm-panel.due{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tm-label{font-size:14px;font-weight:500;color:var(--wa-80)}
+.tm-big{font-family:var(--sans);font-weight:500;font-size:clamp(28px,27cqi,64px);line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tm-stack{font-size:clamp(24px,23cqi,64px);line-height:1.35}
+#tm-stack.long{font-size:clamp(20px,18cqi,56px)}
+#tm-stack.empty{font-size:20px;line-height:1.7;color:var(--wa-70)}
+.tm-note{font-size:13px;line-height:1.4;color:var(--wa-70);min-height:1.4em;overflow-wrap:anywhere}
+.tm-trend{font-size:13px;line-height:1.4;color:var(--ink);min-height:1.4em}
+.tm-warn{color:var(--amber)}
+.tm-warn:empty,.tm-error:empty{display:none}
+.tm-error{font-size:14px;color:var(--red)}
+.tm-btn{min-height:48px;padding:.4rem .8rem;border-radius:10px;border:1px solid var(--rim3);background:var(--bg3);color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer}
+.tm-btn.primary{background:var(--gold);border-color:var(--gold);color:#14100a}
+body.light .tm-btn.primary{color:#fff}
+.tm-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tm-wide{width:100%;margin-top:.5rem}
+.tm-actions{display:flex;gap:.5rem;margin-top:.5rem}
+.tm-actions>.tm-btn{flex:1;min-width:0;padding:.4rem .2rem}
+.tm-editor{border-color:var(--gold)}
+.tm-edit-row{display:flex;gap:.5rem;margin:.4rem 0}
+.tm-edit-row .form-input{flex:1;min-width:0;font-size:28px;font-variant-numeric:tabular-nums;padding:.4rem .7rem}
+.tm-break{display:flex;align-items:center;justify-content:space-between;gap:.7rem;font-size:14px;color:var(--ink);border-color:var(--amber)}
+.tm .lm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.5rem 0}
+.tm .lm-btn{min-height:64px;background:var(--bg3)}
+.tm .lm-label{font-family:var(--sans);font-size:13px;letter-spacing:0;line-height:1.2}
+.tm summary,.sc-list summary{cursor:pointer;font-size:14px;color:var(--gold);padding:.6rem 0}
+.tm details.tm-panel{padding:.2rem .75rem}
+.tm-list{list-style:none;margin:0;padding:0}
+.tm-list li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.35rem 0;border-top:1px solid var(--rim);font-size:14px;color:var(--wa-85)}
+.tm-list .sec-action{min-height:44px;flex-shrink:0}
+.tm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding-bottom:.7rem}
+.tm-fields label{display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;font-size:13px;color:var(--wa-80)}
+.tm-fields .form-input{width:100%;min-width:0;font-size:18px}
+/* The undo message has to show above Table Mode, which covers the page it normally sits on. */
+body:has(#modal-table.open) #undo-toast{z-index:1001;bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* -- STACK CHART (Table Mode and the session review) -- */
+.stack-chart{max-width:480px}
+.stack-chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.stack-chart text{font-family:var(--sans);font-size:11px;fill:var(--wa-70)}
+.stack-chart polyline{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sc-grid{stroke:var(--rim2);stroke-width:1}
+.sc-cross{stroke:var(--wa-45);stroke-width:1}
+.sc-stack{fill:var(--gold);stroke:var(--bg2);stroke-width:2;paint-order:stroke}
+.sc-hand{fill:var(--bg2);stroke:var(--gold);stroke-width:2}
+.sc-read{font-size:13px;line-height:1.4;min-height:1.4em;margin:.5rem 0 .3rem;color:var(--ink)}
+.sc-notes{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:12px;color:var(--wa-70);margin-top:.3rem}
+.sc-notes span{display:inline-flex;align-items:center;gap:.4rem}
+.sc-key{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.sc-key.hand{background:transparent;border:2px solid var(--gold)}
+.sc-list ul{margin:0;padding-left:1.1rem;font-size:13px;line-height:1.8;color:var(--wa-80)}

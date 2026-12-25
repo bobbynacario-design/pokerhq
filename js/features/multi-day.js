@@ -76,8 +76,31 @@ function mdDraft(run,segment,previous){
     tourneyId:segment.calendarTourneyId,buyin:segment.entries[0]?segment.entries[0].cost:0,rebuy:segment.entries.slice(1).reduce(function(n,e){return n+e.cost;},0),bullets:segment.entries.length,
     reentryGuard:Object.assign({},previous&&previous.reentryGuard||{},{costs:segment.entries.slice(1).map(function(e){return e.cost;})})});
   if(segment.startingStack){var from=run.segments.find(function(s){return s.id===segment.fromSegmentId;});seed.liveClock=Object.assign({level:1,minutes:30,breakMinutes:60,remaining:1800000,played:0,running:false,startedAt:Date.now(),nextBreak:3600000,configured:true},seed.liveClock||{},{chips:segment.startingStack,bigBlind:from&&from.bag&&from.bag.bigBlind||0});}
+  mdSeedStack(seed,segment);
   replaceActiveSessionDraft(seed);hydrateSessionFormFromDraft(true);switchGroup('play','sessions');if(segment.timer)restoreTimerState(segment.timer);startTimer();
   if(_timerInterval||_timerElapsed)save('timer',{running:!!_timerInterval,startedAt:_timerInterval?_timerStart:null,elapsed:_timerInterval?0:_timerElapsed});
+}
+// A resumed day starts its stack history with the bagged stack. A day opened again (on another device,
+// say) carries on from its last update.
+function mdSeedStack(seed,segment){
+  var clock=seed.liveClock,known=clock&&!segment.startingStack;   // a session being converted keeps its own, newer clock
+  if(segment.stackLog&&segment.stackLog.length){
+    var last=segment.stackLog[segment.stackLog.length-1];seed.stackLog=segment.stackLog;
+    if(!clock)clock=seed.liveClock={level:last.level,minutes:30,breakMinutes:60,remaining:1800000,played:0,running:false,startedAt:Date.now(),nextBreak:3600000,configured:true};
+    if(!known)Object.assign(clock,{chips:last.chips,bigBlind:last.bigBlind});
+  }else if(segment.startingStack&&clock){
+    seed.stackLog=PokerHQStackLog.record([],{now:Date.now(),elapsedMs:0,chips:segment.startingStack,bigBlind:clock.bigBlind,level:clock.level});
+    segment=Object.assign({},segment,{stackLog:seed.stackLog});
+    var run=mdRun(seed.tournamentRunId);if(run){run=JSON.parse(JSON.stringify(run));run.segments=run.segments.map(function(s){return s.id===segment.id?segment:s;});mdStore(run);}
+  }
+  var bb=clock&&clock.chips>0?PokerHQStackLog.bb(clock):null;
+  if(bb!==null&&!seed.liveStack)seed.liveStack=String(bb);   // so the first hand marker has it too
+}
+// Written only when the history changes on this device: a second device with an older copy of the day
+// must not overwrite it by saving something else.
+function saveMultiDayStack(log){
+  var run=mdActive(),segment=mdSegment(run);if(!run||!segment||segment.status!=='playing')return;
+  run=JSON.parse(JSON.stringify(run));run.segments.find(function(s){return s.id===segment.id;}).stackLog=log;mdStore(run);
 }
 function submitMultiDayModal(){try{
   var c=_mdContext, val=function(id){var e=document.getElementById(id);return e?e.value:'';}, run, segment;
@@ -88,6 +111,7 @@ function submitMultiDayModal(){try{
     // Segment and tournament ids have separate namespaces; draft keys stay stable
     // when converting an active session so its already-captured hands follow it.
     run.segments[0].id=sid;run.segments[0].entries.forEach(function(e,i){e.id=sid+'-entry-'+i;});
+    if(old&&old.stackLog)run.segments[0].stackLog=old.stackLog;
     mdStore(run);closeModal('modal-multiday');mdDraft(run,run.segments[0],old);return;
   }
   if(c.mode==='next'){
