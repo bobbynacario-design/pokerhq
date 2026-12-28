@@ -171,7 +171,7 @@ browser tests below.
 - `tests/util.test.js` — local date, session result, bankroll bookkeeping
 - `tests/pushfold.test.js` — push/fold ranges and notation (`js/data/pushfold.js`)
 - `tests/icm.test.js` — ICM maths, cross-checked against brute-force enumeration (`js/data/icm.js`)
-- `tests/stats.test.js` — venue / weekday / month / format breakdowns and the calendar's location filter (`js/data/stats.js`)
+- `tests/stats.test.js` — venue / weekday / month / format breakdowns, the calendar's location filter, and risk of ruin checked against the exact risk for real payouts (`js/data/stats.js`)
 - `tests/merge.test.js` — record-level sync merge, including multi-device scenarios (`js/data/merge.js`)
 - `tests/sync-glue.test.js` — the real `js/data/sync.js` against an in-memory Firestore fake (`tests/fakes/`)
 - `tests/backup.test.js` — weekly backup logic (`functions/backup.js`)
@@ -187,6 +187,7 @@ browser tests below.
 - `tests/privacy.test.js` — Privacy Mode: what counts as an amount, when the screen is hidden, and the checklist that fails when a new export, money box or canvas chart could bypass it (`js/data/privacy.js`)
 - `tests/poster.test.js` — Event Poster Import: the request sent to Claude, reading the answer (also when cut off), the blocking rules and warnings, duplicates, what reaches the calendar, and that the page loads and caches the files (`js/data/poster.js`)
 - `tests/theme.test.js` — light-theme readability guard: fails on hard-coded white text or a text colour with no light-mode value
+- `tests/sw-weak-wifi.test.js` — the service worker on wifi that never answers: when saved copies step in, and that releases are never mixed (`sw.js`)
 - `tests/events.test.js`, `tests/push.test.js`, `tests/sw-push.test.js` — event dates/times, notification selection and messages, and the service worker's push handlers
 
 ### Browser tests
@@ -217,7 +218,8 @@ a new device), `navigation` (what comes first on Home, Calendar and Strategy; Ba
 columns at desktop / laptop / phone widths), `privacy` (with Privacy Mode on, every page, pop-up, chart and
 tooltip is swept for a readable amount), `live-markers` (the six one-tap buttons, finish-later, tag filters,
 phone layout), `inbox` (every source, Review and Mark resolved, undo, reload, live updates, phone), `trips` (trips, costs in
-other currencies, poker vs true ROI, the satellite-seat rule, undo, reload, phone), `poster` (photo to confirmation screen to calendar with the AI call mocked, errors, undo, phone), plus one per feature (`bounty`, `daily-drill`,
+other currencies, poker vs true ROI, the satellite-seat rule, undo, reload, phone), `poster` (photo to confirmation screen to calendar with the AI call mocked, errors, undo, phone), `weak-wifi` (a sign-in check or a whole network
+that never answers: opening, logging, syncing later, signed out), `reliability` (drafts, refused saves, a full device), `risk` (risk of ruin on Home and in the calculator), plus one per feature (`bounty`, `daily-drill`,
 `format`, `icm`, `modals`, `month`, `openai`, `push`, `size-guard`, `stats`, `venue`). Screenshots go to
 `E2E_OUT` (default: a temp folder); CI keeps them when a run fails. Add a suite by dropping a
 `something.e2e.js` in `e2e/` that uses `boot()` from `e2e/lib.js`.
@@ -399,11 +401,33 @@ text colours. Write new text colours with those instead of `rgba(255,255,255,…
   document cap, `js/data/sync.js` atomically converts it to a manifest plus conservative chunks;
   realtime sync and weekly backups reassemble those chunks transparently. The Home **Data safety**
   card only warns if Firestore still refuses a write after this fallback.
+- **Storage full:** browser storage is shared by every app on the same web address. If it is full, the
+  newest values are held in memory and still sent to the cloud, and a pop-up and the Home and Play **Data
+  safety** card say so. Keep the app open until it says Synced; a running session is not kept after closing.
 - `pokerhqWeeklyBackup` (Cloud Function, Sundays 03:00 Manila) writes the owner's data to
   `pokerhq-backups/weekly/PokerHQ_Backup_YYYY-MM-DD.json` in the project's default Storage
   bucket, keeps the newest 8 distinct versions, and skips empty or unchanged data. The file is
   the same format as **JSON BACKUP**, so it loads with **RESTORE JSON**. Deploy with
   `npm run deploy` in `functions/`; keep the `pokerhq-backups/` Storage prefix private.
+
+## Weak wifi
+
+Venue wifi often connects and then never answers. The app then opens on what the device has saved:
+
+- `sw.js` gives the network 3 seconds, then uses the saved page and the files saved with it. It never
+  mixes files from two releases, and never rewrites the release it saved at install.
+- Firebase can take 30 seconds to give up on checking the saved sign-in. A device that was signed in when
+  last used opens after 2.5 seconds on its own data (`SIGN_IN_WAIT_MS` in `index.html`) and syncs when the
+  answer comes. If the answer is "signed out", the sign-in screen returns. Other devices wait at the gate.
+- Fonts and the PDF library load in the background, so they can't hold up the first screen.
+
+## Risk of ruin
+
+Home and Play → Calculator → Bankroll Risk share one model (`js/data/stats.js`): `exp(-2 × ROI × buy-ins ÷ σ²)`,
+where σ is how far one entry swings the bankroll, in buy-ins. It is 3 for small fields (about 50 players), 4 for
+100–300 and 5.5 for 500 or more. Your own results replace it when they swing more, or after 100 sessions
+(never below 3), because a short record rarely includes the big wins that make up most of the swing. Without
+a winning ROI no bankroll is large enough, so no recommended size is shown.
 
 ## AI without keys
 

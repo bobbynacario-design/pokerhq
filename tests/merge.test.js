@@ -483,3 +483,14 @@ test("a save made while an earlier one is in flight stays marked until its own a
   answers.shift().resolve(); await done;
   assert.deepEqual(pending.keys(), []);
 });
+
+// ── a device whose storage is full ──
+test("createLocalStore keeps what the device can't store, says so once per failure, and recovers", () => {
+  const disk = {}; let full = true, told = 0;
+  const s = M.createLocalStore({ write: (k, json) => { if (full) throw new Error("QuotaExceededError"); disk[k] = json; }, onFull: () => { told++; } });
+  assert.equal(s.put("a", [1]), false, "no throw: the caller carries on");
+  assert.deepEqual([s.has("a"), s.unstored("a"), s.isFull(), told], [false, "[1]", true, 1]);
+  full = false;
+  assert.equal(s.put("a", [1, 2]), true);
+  assert.deepEqual([s.has("a"), s.unstored("a"), s.isFull(), disk.a], [true, undefined, false, "[1,2]"]);
+});

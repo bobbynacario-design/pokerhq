@@ -227,3 +227,39 @@ test("a slow initial load doesn't bring back what was saved while it ran", async
   assert.equal(window.bankroll.amount, 95000);
   assert.equal(cloudRead("bankroll").amount, 95000);
 });
+
+test("a full device never turns a session it could not store into a deletion", async () => {
+  const realSet = localStorage.setItem;
+  const reopen = () => { // what the next app open would start from
+    const stored = JSON.parse(store.get("pokerhq_sessions")), base = JSON.parse(store.get("pokerhq_syncbase_sessions"));
+    return ids(window.PokerHQMerge.merge(base, stored, cloudRead("sessions"), {}));
+  };
+  window.sessions = [rec(1)];
+  await window.fbSave("sessions", window.sessions, {overwrite: true});
+  await settle(60);
+  const local = window.PokerHQMerge.createLocalStore({write: (k, v) => localStorage.setItem(k, v)});
+  window.storeLocally = (k, v) => local.put("pokerhq_" + k, v);
+  window.isStoredLocally = (k) => local.has("pokerhq_" + k);
+  // room for the small sync records, not for the longer session list
+  localStorage.setItem = (k, v) => { if (k === "pokerhq_sessions" && v.length > store.get(k).length) throw new Error("QuotaExceededError"); realSet(k, v); };
+  try {
+    window.sessions = [rec(2)].concat(window.sessions);
+    window.storeLocally("sessions", window.sessions);
+    await window.fbSave("sessions", window.sessions);
+    await settle(60);
+    assert.deepEqual(ids(cloudRead("sessions")), [1, 2], "logged while full: the cloud has it");
+    assert.deepEqual(reopen(), [1, 2], "and it is still there after reopening the app");
+    cloudWrite("sessions", [rec(3)].concat(cloudRead("sessions")));   // another device logs one
+    await settle(60);
+    assert.deepEqual(ids(window.sessions), [1, 2, 3]);
+    assert.deepEqual(reopen(), [1, 2, 3], "the other device's session survives too");
+    window.sessions = window.sessions.filter((s) => s.id !== 3);      // a real deletion still works
+    window.storeLocally("sessions", window.sessions);
+    await window.fbSave("sessions", window.sessions);
+    await settle(60);
+    assert.deepEqual(ids(cloudRead("sessions")), [1, 2]);
+  } finally {
+    localStorage.setItem = realSet;
+    delete window.storeLocally; delete window.isStoredLocally;
+  }
+});

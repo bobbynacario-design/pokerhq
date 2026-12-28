@@ -5,7 +5,7 @@ const assert = require("assert").strict;
 const { boot, OWNER } = require("./lib.js");
 
 (async () => {
-  const { page, realErrors, close } = await boot({ viewport: { width: 390, height: 844 } });
+  const { page, dialogs, realErrors, close } = await boot({ viewport: { width: 390, height: 844 } });
   const ok = (m) => console.log("ok  " + m);
   page.setDefaultTimeout(8000);
   const settle = (ms = 400) => page.waitForTimeout(ms);
@@ -182,6 +182,42 @@ const { boot, OWNER } = require("./lib.js");
   await page.evaluate(() => cancelSessionEdit());
   assert.deepEqual(await page.evaluate(() => { document.getElementById("sat-buyin").value = "-100"; addSatellite(); document.getElementById("t-name").value = "Bad"; document.getElementById("t-buyin").value = "-100"; addTourney(); return [satellites.length, tourneys.filter((t) => t.name === "Bad").length]; }), [0, 0], "satellites and calendar events too");
   ok("negative money, 90th of 10 and negative hours are refused on the field itself, for new and edited results");
+
+  // 11. this device's storage is full (every app on the same address shares it)
+  await start(100000);
+  await page.evaluate(() => {
+    let part = "x".repeat(1 << 20), n = 0;
+    while (part) { try { localStorage.setItem("other_app_" + n, part); n++; } catch (e) { part = part.slice(0, part.length >> 1); } }
+  });
+  const fullWarnings = () => dialogs.filter((d) => /storage is full/.test(d.message)).length;
+  const warned = () => page.evaluate(() => { renderReliability(); return /storage is full/.test(document.getElementById("play-reliability-wrap").textContent); });
+  await logLoss();
+  assert.deepEqual(await both(), { sessions: 1, bankroll: 95000 }, "logged once, and the bankroll moved with it");
+  assert.equal(await val("s-buyin"), "", "the form is done, so a second tap can't log it twice");
+  assert.deepEqual([(await cloudValue("sessions")).length, (await cloudValue("bankroll")).amount], [1, 95000], "the cloud has both");
+  assert.deepEqual([fullWarnings(), await warned()], [1, true], "and the player is told");
+  ok("storage full: a result is still logged once, reaches the cloud, and a warning shows");
+
+  await page.evaluate(() => { window.dispatchEvent(new Event("offline")); });
+  await page.evaluate(() => switchGroup("play", "sessions"));
+  await page.fill("#s-name", "Offline and full");
+  await page.fill("#s-buyin", "5000");
+  await page.click("#session-submit-btn");
+  await page.waitForFunction(() => sessions.length === 2);
+  await page.evaluate(() => { window.dispatchEvent(new Event("online")); });
+  await settle(); await closeModals();
+  assert.deepEqual([(await cloudValue("sessions")).length, (await cloudValue("bankroll")).amount], [2, 90000], "the newest values were sent, not the older ones on the device");
+  assert.equal(fullWarnings(), 1, "one pop-up is enough");
+  ok("storage full and offline: the newest values are sent on reconnect");
+
+  await reopen();
+  assert.deepEqual(await both(), { sessions: 2, bankroll: 90000 });
+  assert.equal((await cloudValue("sessions")).length, 2, "reopening removes nothing from the cloud");
+  await page.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith("other_app_")).forEach((k) => localStorage.removeItem(k)); save("sessions", sessions); });
+  await settle();
+  assert.equal(await warned(), false);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("pokerhq_sessions")).length), 2);
+  ok("reopened, then space freed: both sessions are there and the warning goes");
 
   assert.deepEqual(realErrors().filter((e) => !/unavailable/.test(e)), []);
   await close();

@@ -270,3 +270,48 @@ test("filterByVenue: all, one venue (any spelling), no venue, unknown venue", ()
   assert.deepEqual(S.filterByVenue(list, "atlantis"), []);
   assert.deepEqual(S.filterByVenue(null, "x"), []);
 });
+
+// ── risk of ruin ──
+// The exact chance of going broke, from the payouts themselves: 13% of the field is paid, min-cash 1.8
+// buy-ins, 1st takes `share` of the pool, and the player cashes often enough for the ROI.
+function exactRuin(field, share, roi, buyins) {
+  const paid = Math.max(3, Math.round(field * 0.13)), min = 1.8;
+  let lo = 0.1, hi = 3, pay;
+  for (let i = 0; i < 60; i++) {
+    const a = (lo + hi) / 2, w = Array.from({ length: paid }, (_, k) => Math.pow(k + 1, -a)), sum = w.reduce((x, y) => x + y);
+    pay = w.map((x) => min + (field - min * paid) * x / sum);
+    if (pay[0] / field < share) lo = a; else hi = a;
+  }
+  const p = (1 + roi) / pay.reduce((a, b) => a + b);   // chance of each paid place
+  const drift = (r) => pay.reduce((a, b) => a + p * Math.exp(-r * (b - 1)), 0) + (1 - p * paid) * Math.exp(r) - 1;
+  let a = 1e-6, b = 1;
+  for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (drift(m) < 0) a = m; else b = m; }
+  return Math.exp(-a * buyins);
+}
+
+test("risk of ruin is close to the exact risk for real tournament payouts", () => {
+  [["low", 50, 0.30], ["standard", 100, 0.25], ["standard", 200, 0.22], ["standard", 300, 0.20], ["high", 500, 0.18], ["high", 1000, 0.16]].forEach(([preset, field, share]) => {
+    [30, 50, 100].forEach((buyins) => {
+      const shown = S.ruinRisk(0.2, buyins, S.SWING[preset]), exact = exactRuin(field, share, 0.2, buyins);
+      assert.ok(Math.abs(shown - exact) < 0.15, field + " players, " + buyins + " buy-ins: shows " + shown.toFixed(2) + ", exact " + exact.toFixed(2));
+    });
+  });
+  assert.ok(S.ruinRisk(0.2, 50, S.SWING.standard) > 0.2, "50 buy-ins at 20% ROI is a real risk, not under 1%");
+});
+
+test("risk of ruin: no edge is certain ruin, and the buy-ins needed match the risk", () => {
+  assert.equal(S.ruinRisk(0, 500, 4), 1);
+  assert.equal(S.buyinsForRisk(0.05, -0.1, 4), null);
+  const n = S.buyinsForRisk(0.05, 0.2, 4);
+  assert.ok(S.ruinRisk(0.2, n, 4) <= 0.05 && S.ruinRisk(0.2, n - 1, 4) > 0.05);
+});
+
+test("measuredSwing: a short record without a big score can't shrink the risk", () => {
+  const run = (n, pnl) => Array.from({ length: n }, (_, i) => ({ total: 1000, pnl: pnl(i) }));
+  const quiet = (i) => i % 5 ? -1000 : 1500;
+  assert.deepEqual([S.measuredSwing(run(20, quiet)).sigma, S.measuredSwing(run(20, quiet)).raised], [S.SWING.standard, true]);
+  assert.equal(S.measuredSwing(run(120, quiet)).sigma, S.SWING.low, "a long record may go lower, but not below a small field");
+  const big = S.measuredSwing(run(20, (i) => i ? -1000 : 40000));
+  assert.ok(big.sigma > 8 && !big.raised, "a big score counts in full");
+  assert.deepEqual([S.measuredSwing([]).count, S.measuredSwing([{ total: 0, pnl: 500 }]).count], [0, 0], "freerolls have no buy-in to measure against");
+});

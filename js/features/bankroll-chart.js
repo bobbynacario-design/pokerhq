@@ -256,12 +256,11 @@ function renderVarianceWidget() {
     streak++;
   }
 
-  // Risk of ruin — same model as the Calc page risk engine, fed with live ROI.
+  // Risk of ruin — same model as the Calc page risk engine, fed with live ROI and swings.
   var roiDec = totalIn > 0 ? (totalOut - totalIn) / totalIn : 0;
-  var sigma = (typeof _calcRiskVarianceMap !== 'undefined' && _calcRiskVarianceMap.standard) ? _calcRiskVarianceMap.standard.sigma : 1.5;
   var ruinText = '—', ruinSub = 'Needs a winning sample';
   if (list.length >= 10 && roiDec > 0 && runwayBuyins > 0) {
-    var ruin = Math.exp((-2 * roiDec * runwayBuyins) / (sigma * sigma));
+    var ruin = PokerHQStats.ruinRisk(roiDec, runwayBuyins, PokerHQStats.measuredSwing(list).sigma);
     ruin = Math.min(0.999, Math.max(0.001, ruin));
     ruinText = ruin < 0.01 ? '<1%' : Math.round(ruin * 100) + '%';
     ruinSub = 'If current ROI holds';

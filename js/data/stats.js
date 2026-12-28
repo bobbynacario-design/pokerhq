@@ -276,6 +276,35 @@
     return limit ? rows.slice(0, limit) : rows;
   }
 
+  // ── risk of ruin ──
+  // SWING is how far one entry moves a bankroll: the standard deviation of its result, in
+  // buy-ins. Most entries lose one buy-in and a rare one wins 30 or more, so it is large: about
+  // 3 in a 50-player field, 4 with 100-300 players, 5.5 with 500 or more, for ordinary payouts
+  // (13% paid) and a 20% ROI. tests/stats.test.js works the same risks out from the payouts.
+  var SWING = { low: 3, standard: 4, high: 5.5 };
+  // Below this many entries the big wins that make up most of the swing are usually still
+  // missing, so a player's own figure comes out too small to trust.
+  var SWING_TRUSTED_SESSIONS = 100;
+
+  function measuredSwing(sessions) {
+    var ratios = records(sessions).filter(function (s) { return num(s.total) > 0; })
+      .map(function (s) { return num(s.pnl) / num(s.total); });
+    var n = ratios.length;
+    var mean = ratios.reduce(function (a, b) { return a + b; }, 0) / (n || 1);
+    var own = Math.sqrt(ratios.reduce(function (a, r) { return a + (r - mean) * (r - mean); }, 0) / (n || 1));
+    var least = n < SWING_TRUSTED_SESSIONS ? SWING.standard : SWING.low;
+    return { count: n, own: own, sigma: Math.max(own, least), raised: own < least };
+  }
+
+  // Chance of ever losing `buyins` buy-ins at this ROI (0.2 = 20%). Without an edge it is certain.
+  function ruinRisk(roi, buyins, sigma) {
+    return roi > 0 ? Math.exp(-2 * roi * buyins / (sigma * sigma)) : 1;
+  }
+  // Buy-ins needed to keep that chance at `risk`; null without an edge, as no number is enough.
+  function buyinsForRisk(risk, roi, sigma) {
+    return roi > 0 ? Math.max(1, Math.ceil(Math.log(1 / risk) * sigma * sigma / (2 * roi))) : null;
+  }
+
   function csvCell(v) {
     var str = String(v == null ? "" : v);
     return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
@@ -325,6 +354,10 @@
     venueChoices: venueChoices,
     filterByVenue: filterByVenue,
     byWeekday: byWeekday,
+    SWING: SWING,
+    measuredSwing: measuredSwing,
+    ruinRisk: ruinRisk,
+    buyinsForRisk: buyinsForRisk,
     byMonth: byMonth,
     byStructure: byStructure,
     monthKey: monthKey,

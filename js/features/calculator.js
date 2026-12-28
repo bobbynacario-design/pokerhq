@@ -379,22 +379,18 @@ function calcRiskAutoFillFromSessions() {
   }
 
   var totalInvested = 0, totalReturned = 0;
-  var ratios = [];
   list.forEach(function(s) {
     var buyin = s.total || 0;
     totalInvested += buyin;
     totalReturned += sessionWinnings(s);
-    ratios.push((s.pnl || 0) / buyin);
   });
 
   var avgBuyin = totalInvested / list.length;
   var roiPct = totalInvested > 0 ? ((totalReturned - totalInvested) / totalInvested) * 100 : 0;
 
-  var meanRatio = ratios.reduce(function(a, b) { return a + b; }, 0) / ratios.length;
-  var variance = ratios.reduce(function(sum, r) { return sum + Math.pow(r - meanRatio, 2); }, 0) / ratios.length;
-  // Floor sigma — a near-zero measured variance (e.g. a short run of near-identical
-  // results) would otherwise make bust risk look implausibly low.
-  var sigma = Math.max(0.3, Math.sqrt(variance));
+  // Never below what a tournament normally swings: a run without a big score yet would
+  // otherwise make bust risk look implausibly low.
+  var swing = PokerHQStats.measuredSwing(list), sigma = swing.sigma;
 
   _calcRiskVarianceMap.measured = { sigma: sigma, label: 'My results (σ=' + sigma.toFixed(2) + ')' };
 
@@ -420,15 +416,17 @@ function calcRiskAutoFillFromSessions() {
     : '';
   noteEl.style.color = list.length < CALC_RISK_SMALL_SAMPLE_CEILING ? 'var(--gold)' : 'rgba(255,255,255,.4)';
   noteEl.textContent = 'Computed from ' + list.length + ' sessions: avg buy-in ₱' + Math.round(avgBuyin).toLocaleString()
-    + ', ROI ' + roiPct.toFixed(1) + '%, measured variance σ=' + sigma.toFixed(2) + '.' + smallSampleNote;
+    + ', ROI ' + roiPct.toFixed(1) + '%, ' + (swing.raised
+      ? 'your results swing σ=' + swing.own.toFixed(2) + ' so far. Without a big score or a long record that is too low to rely on, so σ=' + sigma.toFixed(2) + ' is used.'
+      : 'measured variance σ=' + sigma.toFixed(2) + '.') + smallSampleNote;
 
   calcRiskEngine();
 }
 
 var _calcRiskVarianceMap = {
-  low: { sigma: 1.1, label: 'Low variance field' },
-  standard: { sigma: 1.5, label: 'Standard tournament variance' },
-  high: { sigma: 1.9, label: 'High variance / tough field' }
+  low: { sigma: PokerHQStats.SWING.low, label: 'small-field variance' },
+  standard: { sigma: PokerHQStats.SWING.standard, label: 'typical-field variance' },
+  high: { sigma: PokerHQStats.SWING.high, label: 'large-field variance' }
 };
 
 function calcRiskSyncDefaults() {
@@ -444,11 +442,6 @@ function calcRiskClamp(value, min, max) {
 
 function calcRiskCurrency(amount) {
   return '₱' + Math.round(amount).toLocaleString();
-}
-
-function calcRiskBuyins(targetRisk, roiDec, sigma) {
-  if (roiDec <= 0) return null;
-  return Math.max(1, Math.ceil((Math.log(1 / targetRisk) * sigma * sigma) / (2 * roiDec)));
 }
 
 function calcRiskEngine() {
@@ -474,27 +467,23 @@ function calcRiskEngine() {
   var bankrollBuyins = bankrollAmt / avgBuyin;
   var roiDec = roiPct / 100;
   var sigma = variance.sigma;
-  var ruinRisk = roiDec <= 0
-    ? 0.999
-    : Math.exp((-2 * roiDec * bankrollBuyins) / (sigma * sigma));
-  ruinRisk = calcRiskClamp(ruinRisk, 0.001, 0.999);
+  var ruinRisk = calcRiskClamp(PokerHQStats.ruinRisk(roiDec, bankrollBuyins, sigma), 0.001, 0.999);
 
-  var aggressiveBuyins = calcRiskBuyins(0.15, roiDec, sigma);
-  var balancedBuyins = calcRiskBuyins(0.05, roiDec, sigma);
-  var conservativeBuyins = calcRiskBuyins(0.01, roiDec, sigma);
-
-  if (roiDec <= 0) {
-    aggressiveBuyins = varianceKey === 'high' ? 140 : varianceKey === 'low' ? 90 : 115;
-    balancedBuyins = aggressiveBuyins + 35;
-    conservativeBuyins = balancedBuyins + 50;
-  }
+  // null without a winning ROI: no bankroll is big enough then, so no band is shown.
+  var aggressiveBuyins = PokerHQStats.buyinsForRisk(0.15, roiDec, sigma);
+  var balancedBuyins = PokerHQStats.buyinsForRisk(0.05, roiDec, sigma);
+  var conservativeBuyins = PokerHQStats.buyinsForRisk(0.01, roiDec, sigma);
 
   var shotBanner = document.getElementById('risk-shot-banner');
   var shotClass = 'normal';
   var shotTitle = 'Bankroll fits the stake';
   var shotDetail = 'You have enough buy-ins for this average stake. A higher-variance field still deserves discipline.';
 
-  if (bankrollBuyins < aggressiveBuyins) {
+  if (aggressiveBuyins === null) {
+    shotClass = 'shove';
+    shotTitle = 'No edge, no safe bankroll';
+    shotDetail = 'With an ROI of 0% or less, every bankroll runs out in the end. Enter the ROI you can sustain, or play smaller while results recover.';
+  } else if (bankrollBuyins < aggressiveBuyins) {
     shotClass = 'shove';
     shotTitle = 'Shot-taking warning';
     shotDetail = 'Current bankroll depth is below even the aggressive band. Move down or reduce volume at this buy-in.';
@@ -511,17 +500,14 @@ function calcRiskEngine() {
   document.getElementById('risk-bust-val').textContent = (ruinRisk * 100).toFixed(1) + '%';
   document.getElementById('risk-depth-val').textContent = bankrollBuyins.toFixed(1) + ' buy-ins available at this ABI';
 
-  var recommendedLow = balancedBuyins;
-  var recommendedHigh = conservativeBuyins;
-  document.getElementById('risk-band-val').textContent = recommendedLow + '–' + recommendedHigh + ' buy-ins';
-  document.getElementById('risk-band-sub').textContent = calcRiskCurrency(recommendedLow * avgBuyin) + ' to ' + calcRiskCurrency(recommendedHigh * avgBuyin) + ' at ' + variance.label;
+  var edge = aggressiveBuyins !== null;
+  document.getElementById('risk-band-val').textContent = edge ? balancedBuyins + '–' + conservativeBuyins + ' buy-ins' : '—';
+  document.getElementById('risk-band-sub').textContent = edge ? calcRiskCurrency(balancedBuyins * avgBuyin) + ' to ' + calcRiskCurrency(conservativeBuyins * avgBuyin) + ' at ' + variance.label : 'Needs a winning ROI';
 
-  document.getElementById('risk-aggressive-buyins').textContent = aggressiveBuyins + '+ buy-ins';
-  document.getElementById('risk-aggressive-bankroll').textContent = calcRiskCurrency(aggressiveBuyins * avgBuyin);
-  document.getElementById('risk-balanced-buyins').textContent = balancedBuyins + '+ buy-ins';
-  document.getElementById('risk-balanced-bankroll').textContent = calcRiskCurrency(balancedBuyins * avgBuyin);
-  document.getElementById('risk-conservative-buyins').textContent = conservativeBuyins + '+ buy-ins';
-  document.getElementById('risk-conservative-bankroll').textContent = calcRiskCurrency(conservativeBuyins * avgBuyin);
+  [['aggressive', aggressiveBuyins], ['balanced', balancedBuyins], ['conservative', conservativeBuyins]].forEach(function(band) {
+    document.getElementById('risk-' + band[0] + '-buyins').textContent = edge ? band[1] + '+ buy-ins' : '—';
+    document.getElementById('risk-' + band[0] + '-bankroll').textContent = edge ? calcRiskCurrency(band[1] * avgBuyin) : '—';
+  });
 
   shotBanner.className = 'calc-rec-banner ' + shotClass;
   shotBanner.innerHTML =
