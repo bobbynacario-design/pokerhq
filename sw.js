@@ -2,9 +2,14 @@
    Navigations and same-origin assets are network-first so a deploy is never
    half-applied (fresh HTML must pair with fresh JS/CSS); the cache is the
    offline fallback. Cross-origin CDN assets (fonts, jspdf, gstatic modules)
-   are stale-while-revalidate. Sync/API traffic is never cached. */
-var CACHE_NAME = 'pokerhq-shell-v88';
-var ASSET_VERSION = '20261225e';
+   are stale-while-revalidate. Sync/API traffic is never cached.
+   Weak venue wifi often connects and then never answers, so the network gets
+   NETWORK_WAIT_MS before a saved copy is used instead. */
+var CACHE_NAME = 'pokerhq-shell-v89';
+var ASSET_VERSION = '20261228a';
+/* Fonts, jsPDF and the Firebase SDK have their version in the URL. Kept apart so an
+   update tapped on weak wifi doesn't throw away the copies the app needs to start. */
+var CDN_CACHE = 'pokerhq-cdn';
 
 var PRECACHE = [
   './',
@@ -68,6 +73,10 @@ var PRECACHE = [
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon-180.png'
 ].map(function(url) { return url + '?v=' + ASSET_VERSION; });
+
+var NETWORK_WAIT_MS = 3000;
+var STALL_MS = 30000;     // after a wait ran out, use saved copies straight away for this long
+var stalledUntil = 0;
 
 /* Live data and AI calls must always hit the network. */
 var BYPASS_HOSTS = [
@@ -141,6 +150,71 @@ self.addEventListener('notificationclick', function(event) {
   }));
 });
 
+/* The files saved at install are one complete release, so they are never written again:
+   rewriting them all on every open could lose one when the app was closed meanwhile,
+   and an old page's request would store a newer release's file under the old ?v=. */
+function saveIfNew(req, res) {
+  return caches.open(CACHE_NAME).then(function(cache) {
+    return cache.match(req, { ignoreSearch: req.mode === 'navigate' }).then(function(hit) {
+      if (!hit) return cache.put(req, res);
+    });
+  }).catch(function() {});
+}
+
+/* Resolves once the WHOLE answer is here: on weak wifi the headers can arrive and
+   the rest never follow. */
+function fromNetwork(req) {
+  // Revalidate with the server so the HTTP cache can't pin a stale asset
+  // (navigation Requests can't be cloned with a cache override, so they keep req).
+  var sent = req.mode === 'navigate'
+    ? fetch(req)
+    : fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+  return sent.then(function(res) {
+    if (!res || res.status !== 200) return res;
+    var copy = res.clone();
+    return res.clone().arrayBuffer().then(function() {
+      saveIfNew(req, copy);
+      return res;
+    });
+  });
+}
+
+/* The network failed outright: anything saved is better than nothing. */
+function offlineCopy(req) {
+  return caches.match(req).then(function(exact) {
+    return (req.mode !== 'navigate' && exact) || caches.match(req, { ignoreSearch: true }).then(function(hit) {
+      return hit || (req.mode === 'navigate' ? caches.match('./index.html', { ignoreSearch: true }) : Response.error());
+    });
+  });
+}
+
+function networkFirst(req) {
+  var isPage = req.mode === 'navigate';
+  // While the network may still answer, an asset is only replaced by the exact same
+  // release (?v= included): a new page must never run an older release's scripts.
+  function saved() { return caches.match(req, { ignoreSearch: isPage }); }
+  function ask() {
+    return new Promise(function(resolve) {
+      var answered = false;
+      function answer(res) { answered = true; clearTimeout(timer); resolve(res); }
+      var timer = setTimeout(function() {
+        saved().then(function(hit) {
+          if (!hit || answered) return;      // nothing saved: keep waiting for the network
+          stalledUntil = Date.now() + STALL_MS;
+          answer(hit);
+        });
+      }, NETWORK_WAIT_MS);
+      fromNetwork(req).then(function(res) {
+        if (isPage && !answered) stalledUntil = 0;
+        answer(res);
+      }, function() { offlineCopy(req).then(answer); });
+    });
+  }
+  // A page from the cache needs its scripts from the cache too, without waiting for each.
+  if (!isPage && Date.now() < stalledUntil) return saved().then(function(hit) { return hit || ask(); });
+  return ask();
+}
+
 self.addEventListener('fetch', function(event) {
   var req = event.request;
   if (req.method !== 'GET') return;
@@ -148,34 +222,18 @@ self.addEventListener('fetch', function(event) {
   if (BYPASS_HOSTS.indexOf(url.hostname) !== -1) return;
 
   if (req.mode === 'navigate' || url.origin === self.location.origin) {
-    // Revalidate with the server so the HTTP cache can't pin a stale asset
-    // (navigation Requests can't be cloned with a cache override, so they keep req).
-    var networkFetch = req.mode === 'navigate'
-      ? fetch(req)
-      : fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
-    event.respondWith(
-      networkFetch.then(function(res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(cache) { cache.put(req, copy); });
-        }
-        return res;
-      }).catch(function() {
-        // Versioned asset URLs (?v=) must still hit the queryless precache offline.
-        return caches.match(req, { ignoreSearch: true }).then(function(hit) {
-          return hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error());
-        });
-      })
-    );
+    event.respondWith(networkFirst(req));
     return;
   }
 
   event.respondWith(
     caches.match(req).then(function(hit) {
+      // Its version is in the URL, so a saved copy is never out of date (see saveIfNew).
+      if (hit && req.url.indexOf('https://www.gstatic.com/firebasejs/') === 0) return hit;
       var refresh = fetch(req).then(function(res) {
         if (res && (res.status === 200 || res.type === 'opaque')) {
           var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(cache) { cache.put(req, copy); });
+          caches.open(CDN_CACHE).then(function(cache) { return cache.put(req, copy); }).catch(function() {});
         }
         return res;
       }).catch(function() { return hit; });

@@ -25,8 +25,8 @@ function saveScopedUiJson(baseKey, value) {
   try {
     var cfg = window.PokerHQConfig || {};
     var key = cfg.resolveUiStorageKey ? cfg.resolveUiStorageKey(baseKey) : LEGACY_ACTIVE_SESSION_DRAFT_STORAGE_KEY;
-    if (value === null || typeof value === 'undefined') localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    if (value === null || typeof value === 'undefined') { localStorage.removeItem(key); _localStore.forget(key); }
+    else _localStore.put(key, value);
   } catch (e) {}
 }
 
@@ -118,6 +118,11 @@ function cloudSizeWarningHtml() {
   return '<div class="reliability-warn critical">' + esc(text) + '</div>';
 }
 
+function storageFullWarningHtml() {
+  if (!_localStore.isFull()) return '';
+  return '<div class="reliability-warn critical">' + esc('⚠ This device\'s storage is full, so the newest changes are not stored on it. Keep PokerHQ open until it says Synced, then download a JSON backup. The space is shared with your other apps on ' + location.host + '.') + '</div>';
+}
+
 function getReliabilitySnapshot() {
   var meta = window._syncMeta || { status:'syncing', msg:'Loading...', updated:Date.now() };
   var queued = _pendingSaves.keys().length;
@@ -129,7 +134,7 @@ function getReliabilitySnapshot() {
     message: meta.msg || 'Loading...',
     queueCount: queued,
     mode: window._demoMode ? 'Demo data' : 'Real data',
-    detail: !_isOnline ? (queued ? queued+' change'+(queued!==1?'s':'')+' waiting to sync' : 'Offline. Changes stay on this device until you reconnect.') :
+    detail: _localStore.isFull() ? (queued ? queued+' change'+(queued!==1?'s':'')+' waiting for the cloud. Keep the app open.' : 'The cloud has your changes. This device could not store its own copy.') : !_isOnline ? (queued ? queued+' change'+(queued!==1?'s':'')+' waiting to sync' : 'Offline. Changes stay on this device until you reconnect.') :
       (status==='syncing' ? 'Writing changes now.' : status==='ok' ? 'Remote and local data are aligned.' : status==='retrying' ? queued+' change'+(queued!==1?'s':'')+' waiting for the cloud to confirm. Safe on this device.' : status==='error' ? (meta.tooLarge ? 'A list is too large to sync. Your data is safe on this device.' : 'Sync failed. Local data is still available.') : 'Waiting to reconnect.')
   };
 }
@@ -146,7 +151,7 @@ function renderReliability() {
     var el = document.getElementById(id);
     if (!el) return;
     el.innerHTML =
-      '<div class="reliability-card"><div class="reliability-top"><div class="reliability-main"><div class="reliability-icon">⛁</div><div><div class="reliability-title">Data safety and sync</div><div class="reliability-detail">'+snap.detail+'</div></div></div><div class="reliability-pill '+snap.status+'">'+snap.message+'</div></div><div class="reliability-meta"><div class="reliability-meta-card"><div class="reliability-meta-label">Pending sync</div><div class="reliability-meta-value">'+snap.queueCount+' change'+(snap.queueCount!==1?'s':'')+'</div></div><div class="reliability-meta-card"><div class="reliability-meta-label">Connection</div><div class="reliability-meta-value">'+(_isOnline ? 'Online' : 'Offline')+'</div></div><div class="reliability-meta-card"><div class="reliability-meta-label">Mode</div><div class="reliability-meta-value">'+snap.mode+'</div></div></div>'+cloudSizeWarningHtml()+'</div>';
+      '<div class="reliability-card"><div class="reliability-top"><div class="reliability-main"><div class="reliability-icon">⛁</div><div><div class="reliability-title">Data safety and sync</div><div class="reliability-detail">'+snap.detail+'</div></div></div><div class="reliability-pill '+snap.status+'">'+snap.message+'</div></div><div class="reliability-meta"><div class="reliability-meta-card"><div class="reliability-meta-label">Pending sync</div><div class="reliability-meta-value">'+snap.queueCount+' change'+(snap.queueCount!==1?'s':'')+'</div></div><div class="reliability-meta-card"><div class="reliability-meta-label">Connection</div><div class="reliability-meta-value">'+(_isOnline ? 'Online' : 'Offline')+'</div></div><div class="reliability-meta-card"><div class="reliability-meta-label">Mode</div><div class="reliability-meta-value">'+snap.mode+'</div></div></div>'+storageFullWarningHtml()+cloudSizeWarningHtml()+'</div>';
   });
 }
 

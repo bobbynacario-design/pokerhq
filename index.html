@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PokerHQ — Tournament Intelligence</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="./js/app.js?v=20261225e"></script>
-<link rel="stylesheet" href="./styles/app.css?v=20261225e">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module" src="./js/app.js?v=20261228a"></script>
+<link rel="stylesheet" href="./styles/app.css?v=20261228a">
 </head>
 <body>
 <!-- LOGIN GATE — shown until Firebase auth resolves a signed-in user -->
@@ -1534,7 +1534,7 @@
     <span class="callout-icon">📉</span>
     <div class="callout-body">
       <strong>Risk of ruin is honest by design</strong>
-      The variance widget only shows a risk-of-ruin number once you have <strong>10+ sessions and a winning sample</strong> — the math assumes your edge holds, so with a losing record it simply says it needs a winning sample rather than printing a scary, meaningless figure.
+      The variance widget only shows a risk-of-ruin number once you have <strong>10+ sessions and a winning sample</strong> — the math assumes your edge holds, so with a losing record it simply says it needs a winning sample rather than printing a scary, meaningless figure. The number is often higher than people expect: one tournament swings your bankroll by about <strong>4 buy-ins</strong> on average, because most entries lose and a rare one pays for the rest. Your own results replace that figure once they swing more, or after 100 sessions.
     </div>
   </div>
 
@@ -1933,9 +1933,9 @@
         <div class="form-group">
           <label class="form-label">Variance Assumption</label>
           <select class="form-input" id="calc-risk-variance" onchange="calcRiskEngine()">
-            <option value="low">Low variance field</option>
-            <option value="standard" selected>Standard tournament variance</option>
-            <option value="high">High variance / tough field</option>
+            <option value="low">Small field (~50 players)</option>
+            <option value="standard" selected>Typical field (100–300)</option>
+            <option value="high">Large field (500+)</option>
           </select>
         </div>
       </div>
@@ -2205,56 +2205,56 @@
 
 <div class="modal-overlay" id="modal-calendar-cleanup"><div class="modal" style="max-width:720px"><div class="modal-title">Review calendar duplicates</div><div id="cleanup-body"></div><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-calendar-cleanup')">CLOSE</button></div></div></div>
 <div class="modal-overlay" id="modal-practice"><div class="modal"><div class="modal-title">Create a practice drill</div><div class="form-group"><label class="form-label" for="practice-title">Drill title</label><input class="form-input" id="practice-title" maxlength="160"></div><div class="form-group"><label class="form-label" for="practice-prompt">What will you practice?</label><textarea class="form-input" id="practice-prompt" rows="6"></textarea></div><p id="practice-error" role="alert"></p><div class="modal-actions"><button class="sec-action" onclick="closeModal('modal-practice')">CANCEL</button><button class="sec-action primary" onclick="savePracticeDraft()">SAVE PRACTICE DRILL</button></div></div></div>
-<script src="./js/data/util.js?v=20261225e"></script>
-<script src="./js/data/multi-day.js?v=20261225e"></script>
-<script src="./js/data/backup-format.js?v=20261225e"></script>
-<script src="./js/data/privacy.js?v=20261225e"></script>
-<script src="./js/data/markers.js?v=20261225e"></script>
-<script src="./js/data/inbox.js?v=20261225e"></script>
-<script src="./js/data/stack-log.js?v=20261225e"></script>
-<script src="./js/data/journey.js?v=20261225e"></script>
-<script src="./js/data/slate.js?v=20261225e"></script>
-<script src="./js/data/trueroi.js?v=20261225e"></script>
-<script src="./js/data/poster.js?v=20261225e"></script>
-<script src="./js/data/merge.js?v=20261225e"></script>
-<script src="./js/data/config-runtime.js?v=20261225e"></script>
-<script src="./js/data/ai-proxy.js?v=20261225e"></script>
-<script src="./js/features/active-session.js?v=20261225e"></script>
-<script src="./js/features/demo-mode.js?v=20261225e"></script>
-<script src="./js/data/pushfold.js?v=20261225e"></script>
-<script src="./js/data/stats.js?v=20261225e"></script>
-<script src="./js/data/drills.js?v=20261225e"></script>
-<script src="./js/data/planning.js?v=20261225e"></script>
-<script src="./js/data/live-clock.js?v=20261225e"></script>
-<script src="./js/data/player-planning.js?v=20261225e"></script>
-<script src="./js/features/reentry-guard.js?v=20261225e"></script>
-<script src="./js/features/calendar-cleanup.js?v=20261225e"></script>
-<script src="./js/features/live-clock.js?v=20261225e"></script>
-<script src="./js/features/table-mode.js?v=20261225e"></script>
-<script src="./js/features/practice-drills.js?v=20261225e"></script>
-<script src="./js/features/demo-tour.js?v=20261225e"></script>
-<script src="./js/data/icm.js?v=20261225e"></script>
-<script src="./js/features/calculator.js?v=20261225e"></script>
-<script src="./js/features/staking.js?v=20261225e"></script>
-<script src="./js/features/package-report.js?v=20261225e"></script>
-<script src="./js/features/review.js?v=20261225e"></script>
-<script src="./js/features/calendar.js?v=20261225e"></script>
-<script src="./js/features/slate-optimizer.js?v=20261225e"></script>
-<script src="./js/features/study-loop.js?v=20261225e"></script>
-<script src="./js/features/strategy.js?v=20261225e"></script>
-<script src="./js/features/hands.js?v=20261225e"></script>
-<script src="./js/features/live-markers.js?v=20261225e"></script>
-<script src="./js/features/review-inbox.js?v=20261225e"></script>
-<script src="./js/features/trips.js?v=20261225e"></script>
-<script src="./js/features/poster-import.js?v=20261225e"></script>
-<script src="./js/features/treasury.js?v=20261225e"></script>
-<script src="./js/features/bankroll-chart.js?v=20261225e"></script>
-<script src="./js/features/library.js?v=20261225e"></script>
-<script src="./js/features/push.js?v=20261225e"></script>
-<script src="./js/features/onboarding.js?v=20261225e"></script>
-<script src="./js/features/daily-drill.js?v=20261225e"></script>
-<script src="./js/features/today-glance.js?v=20261225e"></script>
-<script src="./js/features/multi-day.js?v=20261225e"></script>
+<script src="./js/data/util.js?v=20261228a"></script>
+<script src="./js/data/multi-day.js?v=20261228a"></script>
+<script src="./js/data/backup-format.js?v=20261228a"></script>
+<script src="./js/data/privacy.js?v=20261228a"></script>
+<script src="./js/data/markers.js?v=20261228a"></script>
+<script src="./js/data/inbox.js?v=20261228a"></script>
+<script src="./js/data/stack-log.js?v=20261228a"></script>
+<script src="./js/data/journey.js?v=20261228a"></script>
+<script src="./js/data/slate.js?v=20261228a"></script>
+<script src="./js/data/trueroi.js?v=20261228a"></script>
+<script src="./js/data/poster.js?v=20261228a"></script>
+<script src="./js/data/merge.js?v=20261228a"></script>
+<script src="./js/data/config-runtime.js?v=20261228a"></script>
+<script src="./js/data/ai-proxy.js?v=20261228a"></script>
+<script src="./js/features/active-session.js?v=20261228a"></script>
+<script src="./js/features/demo-mode.js?v=20261228a"></script>
+<script src="./js/data/pushfold.js?v=20261228a"></script>
+<script src="./js/data/stats.js?v=20261228a"></script>
+<script src="./js/data/drills.js?v=20261228a"></script>
+<script src="./js/data/planning.js?v=20261228a"></script>
+<script src="./js/data/live-clock.js?v=20261228a"></script>
+<script src="./js/data/player-planning.js?v=20261228a"></script>
+<script src="./js/features/reentry-guard.js?v=20261228a"></script>
+<script src="./js/features/calendar-cleanup.js?v=20261228a"></script>
+<script src="./js/features/live-clock.js?v=20261228a"></script>
+<script src="./js/features/table-mode.js?v=20261228a"></script>
+<script src="./js/features/practice-drills.js?v=20261228a"></script>
+<script src="./js/features/demo-tour.js?v=20261228a"></script>
+<script src="./js/data/icm.js?v=20261228a"></script>
+<script src="./js/features/calculator.js?v=20261228a"></script>
+<script src="./js/features/staking.js?v=20261228a"></script>
+<script src="./js/features/package-report.js?v=20261228a"></script>
+<script src="./js/features/review.js?v=20261228a"></script>
+<script src="./js/features/calendar.js?v=20261228a"></script>
+<script src="./js/features/slate-optimizer.js?v=20261228a"></script>
+<script src="./js/features/study-loop.js?v=20261228a"></script>
+<script src="./js/features/strategy.js?v=20261228a"></script>
+<script src="./js/features/hands.js?v=20261228a"></script>
+<script src="./js/features/live-markers.js?v=20261228a"></script>
+<script src="./js/features/review-inbox.js?v=20261228a"></script>
+<script src="./js/features/trips.js?v=20261228a"></script>
+<script src="./js/features/poster-import.js?v=20261228a"></script>
+<script src="./js/features/treasury.js?v=20261228a"></script>
+<script src="./js/features/bankroll-chart.js?v=20261228a"></script>
+<script src="./js/features/library.js?v=20261228a"></script>
+<script src="./js/features/push.js?v=20261228a"></script>
+<script src="./js/features/onboarding.js?v=20261228a"></script>
+<script src="./js/features/daily-drill.js?v=20261228a"></script>
+<script src="./js/features/today-glance.js?v=20261228a"></script>
+<script src="./js/features/multi-day.js?v=20261228a"></script>
 <div class="modal-overlay" id="modal-multiday"><div class="modal md-modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><h2 class="modal-title" id="md-title">Multi-day tournament</h2><div id="md-body"></div><div class="surface-actions"><button class="sec-action primary" id="md-submit" onclick="submitMultiDayModal()">SAVE</button><button class="sec-action" onclick="closeModal('modal-multiday')">CANCEL</button></div></div></div>
 <script>
 // ── PWA INSTALL — captures the browser install prompt like Enclave ──
@@ -2306,9 +2306,30 @@ function readJSONFromKeys(keys, def) {
   } catch(e) {}
   return def;
 }
-function load(key, def) { return readJSONFromKeys(resolveReadableLocalKeys(key), def); }
+function load(key, def) {
+  if (!isStoredLocally(key)) return JSON.parse(_localStore.unstored(resolveScopedLocalKey(key)));   // newer than what is on the device
+  return readJSONFromKeys(resolveReadableLocalKeys(key), def);
+}
 function loadLocalOnly(key, def) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
 function saveLocalOnly(key, val) { try { if (val === null || typeof val === 'undefined') localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+
+// Every synced value and the running-session draft go through here (js/data/merge.js). When
+// this device's storage is full the app keeps working on the newest value and says so.
+var _localStore = PokerHQMerge.createLocalStore({
+  write: function(key, json) { localStorage.setItem(key, json); },
+  onFull: function() {
+    if (_storageWarned) return;
+    _storageWarned = true;
+    // Later, so the save that found out finishes first.
+    setTimeout(function() {
+      renderReliability();
+      alert('This device\'s storage is full, so PokerHQ can\'t keep your latest changes on it.\n\nResults, hands and bankroll changes still go to the cloud: keep the app open until it says Synced. A running session is only kept while the app stays open.\n\nThe space is shared with your other apps on ' + location.host + '.');
+    }, 0);
+  }
+});
+var _storageWarned = false;
+window.storeLocally = function(key, val) { return _localStore.put(resolveScopedLocalKey(key), val); };
+window.isStoredLocally = function(key) { return _localStore.has(resolveScopedLocalKey(key)); };
 
 // Keys with a change the cloud has not confirmed yet (js/data/merge.js). Set on every
 // save and cleared only by the cloud's answer, so closing the app mid-save loses nothing.
@@ -2348,7 +2369,7 @@ function updateOnlineStatus() {
 // Sends every unconfirmed change, as it stands now. Each one stays marked until the
 // cloud confirms it. Runs on reconnect, on sign-in and after leaving demo mode.
 function flushOfflineQueue() {
-  if (window._demoMode || !window.fbSave) return;
+  if (window._demoMode || !window.fbSave || !window.__pokerhqAuthUid) return;
   var keys = _pendingSaves.keys();
   if (!keys.length) return;
   keys.forEach(function(k) {
@@ -2375,11 +2396,33 @@ function queueFailedSave(key) {
 function save(key, val, opts) {
   if (key==='timer' && typeof syncMultiDayTimer==='function') syncMultiDayTimer(val);
   if (window._demoMode) return; // Never persist demo data
-  localStorage.setItem(resolveScopedLocalKey(key), JSON.stringify(val));
+  storeLocally(key, val);
   _pendingSaves.mark(key);
-  if (_isOnline && window.fbSave) window.fbSave(key, val, opts);
+  // Before the sign-in check has answered (see below) it waits, marked, for the flush on sign-in.
+  if (_isOnline && window.fbSave && window.__pokerhqAuthUid) window.fbSave(key, val, opts);
   renderReliability();
 }
+
+// ── SIGN-IN CHECK ON WEAK WIFI ──
+// Firebase asks Google about the saved sign-in before it answers, and gives a connection that
+// never replies 30 seconds. A device that was signed in when last used opens on its own saved
+// data after SIGN_IN_WAIT_MS instead. Sync starts when the answer comes; if that is "signed
+// out", sync.js brings the sign-in screen back.
+var SIGN_IN_WAIT_MS = 2500;
+var _signedInKey = resolveScopedLocalKey('signed_in_here');
+window.rememberSignIn = function(signedIn) { saveLocalOnly(_signedInKey, signedIn ? 1 : null); };
+setTimeout(function() {
+  if (window._signInAnswered || window._demoMode || !loadLocalOnly(_signedInKey, 0)) return;
+  window._openedBeforeSignIn = true;
+  document.getElementById('login-overlay').classList.add('hidden');
+  var msg = 'Weak connection — showing saved data';
+  if (window.setSyncStatus) window.setSyncStatus('offline', msg);
+  else {   // the sync code itself is still on its way
+    window._syncMeta = { status: 'offline', msg: msg, updated: Date.now() };
+    document.getElementById('sync-status').textContent = '○ ' + msg;
+    renderReliability();
+  }
+}, SIGN_IN_WAIT_MS);
 
 window.sessions   = normalizeSessions(load('sessions', [])).list;
 window.tourneys   = load('tourneys', []);

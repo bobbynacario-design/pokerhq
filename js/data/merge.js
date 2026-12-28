@@ -188,6 +188,32 @@
     };
   }
 
+  // ── this device's own copy ──────────────────────────────────────────────
+  // Storage can be full (every app on the same web address shares it). put() then keeps
+  // the value in memory instead of throwing, so whatever was being saved carries on to
+  // the cloud, and has() / unstored() tell the rest of the app the device copy is older.
+  // io: { write(key, json) — throws when full, onFull() — optional }
+  function createLocalStore(io) {
+    var unstored = {};
+    return {
+      put: function (key, value) {
+        var json = JSON.stringify(value);
+        try { io.write(key, json); }
+        catch (e) {
+          unstored[key] = json;
+          if (io.onFull) io.onFull();
+          return false;
+        }
+        delete unstored[key];
+        return true;
+      },
+      forget: function (key) { delete unstored[key]; },
+      has: function (key) { return !hasOwn(unstored, key); },
+      unstored: function (key) { return unstored[key]; },
+      isFull: function () { return Object.keys(unstored).length > 0; }
+    };
+  }
+
   // ── sync engine ─────────────────────────────────────────────────────────
   // cfg.mergeKeys : keys whose value is a record list (merged); others are
   //                 plain last-write-wins values
@@ -230,8 +256,8 @@
       var local = cfg.store.getLocal(key);
       var merged = merge(cfg.store.readBase(key), Array.isArray(local) ? local : [], remote, { preferLocalWithoutBase: false });
       var remoteHashes = hashes(remote);
-      cfg.store.writeBase(key, remoteHashes);
       cfg.store.applyLocal(key, merged);
+      cfg.store.writeBase(key, remoteHashes);   // after the list, so it can tell whether that was stored
       // Local-only changes the cloud hasn't got yet (e.g. edits made before the
       // page closed): send them now rather than waiting for the next edit.
       var ahead = !sameHashes(hashes(merged), remoteHashes);
@@ -310,6 +336,7 @@
     sameHashes: sameHashes,
     merge: merge,
     createPendingSaves: createPendingSaves,
+    createLocalStore: createLocalStore,
     createEngine: createEngine
   };
 

@@ -15,7 +15,7 @@ import {
   FIRESTORE_KEYS,
   resolveProfileConfig,
   resolveLocalStorageKey
-} from "./config.js?v=20261225e";
+} from "./config.js?v=20261228a";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -102,7 +102,8 @@ function applyLoadedValue(key, value) {
   if (key === "reviewState") { window.reviewState = value; if (window.refreshInbox) window.refreshInbox(); }
   if (window.syncGlobalAliases) window.syncGlobalAliases();
   if (key === "timer" && window.restoreTimerState) inBackground(function() { window.restoreTimerState(value); });
-  localStorage.setItem(getLocalStorageKey(key), JSON.stringify(value));
+  if (window.storeLocally) window.storeLocally(key, value);   // index.html: copes with a full device
+  else localStorage.setItem(getLocalStorageKey(key), JSON.stringify(value));
 }
 
 // Redraws the user didn't ask for. renderActiveSessionSurface() holds back while someone is typing
@@ -187,7 +188,13 @@ function getFirestorePath() {
 // The engine (js/data/merge.js) holds the merge/queue logic; this file supplies
 // Firestore and localStorage. `base` is a compact {recordKey: hash} map of the
 // cloud copy this device last saw, kept per key in localStorage.
+// A base on the device must never know more records than the list stored beside it: the next
+// open would take the missing ones for deletions and remove them from the cloud. So when the
+// device is full, the newer base is only held here, for as long as the app is open.
+const heldBases = {};
+
 function readSyncBase(key) {
+  if (heldBases[key]) return heldBases[key];
   try {
     const raw = localStorage.getItem(getLocalStorageKey("syncbase_" + key));
     return raw ? JSON.parse(raw) : null;
@@ -197,10 +204,13 @@ function readSyncBase(key) {
 }
 
 function writeSyncBase(key, map) {
+  heldBases[key] = map;
+  if (window.isStoredLocally && !window.isStoredLocally(key)) return;
   try {
     localStorage.setItem(getLocalStorageKey("syncbase_" + key), JSON.stringify(map));
+    delete heldBases[key];
   } catch (error) {
-    // Out of space: without a base the next merge falls back to a safe union.
+    // Out of space: the older base stays, which only makes the next merge more careful.
     console.warn("Could not store sync base for", key, error);
   }
 }
@@ -434,6 +444,9 @@ function setLoginUiState(state, message) {
   const signoutBtn = document.getElementById("signout-btn");
   if (!overlay) return;
   if (window._demoMode) { overlay.classList.add("hidden"); if(signoutBtn)signoutBtn.style.display="none"; return; }
+  // Already open on this device's saved data while the sign-in check waits for the network (index.html).
+  if (state === "checking" && window._openedBeforeSignIn) return;
+  window._openedBeforeSignIn = false;
   if (state === "hidden") {
     overlay.classList.add("hidden");
     if (signoutBtn) signoutBtn.style.display = "";
@@ -491,6 +504,7 @@ window.pokerhqSignIn = function() {
 };
 
 window.pokerhqSignOut = function() {
+  if (window.rememberSignIn) window.rememberSignIn(false);
   signOut(auth).finally(function() { location.reload(); });
 };
 window.pokerhqShowSignIn = function() { setLoginUiState("signin"); };
@@ -524,6 +538,8 @@ export function initSync() {
       signOut(auth).catch(function() {});
       return;
     }
+    window._signInAnswered = true;
+    if (window.rememberSignIn) window.rememberSignIn(!!user);
     if (user) {
       startSyncForUser(user);
     } else {

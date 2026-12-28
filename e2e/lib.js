@@ -20,10 +20,15 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/jav
 // The sign-in the harness performs (the fake auth module hands the app this user).
 const OWNER = { uid: "u1", email: "bobbynacario@gmail.com", isAnonymous: false };
 
-// opts: {viewport, signedIn (default true), demo, expandDetails (audit hidden panels)}
+// opts: {viewport, signedIn (default true), demo, expandDetails (audit hidden panels), serviceWorkers: "allow"}
+// The returned net.stalled = true makes every request, to the app and to the CDNs, wait forever.
 async function boot(opts) {
   opts = opts || {};
+  const net = { stalled: false };
+  // Lets the routes below answer what the service worker fetches as well.
+  if (opts.serviceWorkers) process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1";
   const server = http.createServer((req, res) => {
+    if (net.stalled) return;
     let p = decodeURIComponent(req.url.split("?")[0]);
     if (p === "/") p = "/index.html";
     const file = path.join(ROOT, p);
@@ -35,7 +40,7 @@ async function boot(opts) {
   const port = server.address().port;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, serviceWorkers: "block", timezoneId: "Asia/Manila" });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, serviceWorkers: opts.serviceWorkers || "block", timezoneId: "Asia/Manila" });
   // E2E_DATE=2027-01-29 runs the app as if today were that day (the time of day stays real),
   // so date-dependent suites can be checked at a month or year end without waiting for one.
   if (process.env.E2E_DATE) await ctx.addInitScript((day) => {
@@ -52,12 +57,13 @@ async function boot(opts) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
   page.on("dialog", (d) => { dialogs.push({ type: d.type(), message: d.message() }); d.accept(); });
-  await page.route("https://www.gstatic.com/firebasejs/**", (route) => {
+  await ctx.route("https://www.gstatic.com/firebasejs/**", (route) => {
+    if (net.stalled) return;
     const file = route.request().url().split("/").pop().replace(".js", ".mjs");
     route.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "tests/fakes", file), "utf8") });
   });
-  await page.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
-  await page.route(/cdnjs\.cloudflare\.com/, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  await ctx.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (r) => net.stalled ? undefined : r.fulfill({ status: 200, contentType: "text/css", body: "" }));
+  await ctx.route(/cdnjs\.cloudflare\.com/, (r) => net.stalled ? undefined : r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
   await page.goto("http://127.0.0.1:" + port + "/index.html");
   await page.waitForFunction(() => typeof window.__authCallback === "function");
   if (opts.signedIn !== false) {
@@ -73,7 +79,7 @@ async function boot(opts) {
   // Ignore the noise from the CDNs we block on purpose.
   const realErrors = () => errors.filter((e) => !/Failed to load resource|net::ERR|ERR_FAILED|jspdf|fonts/i.test(e));
   const close = async () => { await browser.close(); server.close(); };
-  return { page, ctx, errors, dialogs, realErrors, close, port, out };
+  return { page, ctx, net, errors, dialogs, realErrors, close, port, out };
 }
 
 // Freeze animations so screenshots and colour measurements are stable.
